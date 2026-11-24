@@ -67,5 +67,8 @@
         <activity
             android:name=".ui.EditGuestbookActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.CreateChallengeActivity"
+            android:exported="false" />
     </application>
 </manifest>

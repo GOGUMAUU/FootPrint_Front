@@ -39,7 +39,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="20dp">
-            <!-- 도전과제 유형과 지역 -->
+            <!-- 챌린지 유형과 지역 -->
             <TextView
                 android:id="@+id/tvChallengeCategory"
                 android:layout_width="match_parent"
@@ -47,7 +47,7 @@
                 android:text="@string/activity_challenge_detail_tv_challenge_category_text"
                 android:textColor="#777777"
                 android:textSize="13sp" />
-            <!-- 도전과제 제목 -->
+            <!-- 챌린지 제목 -->
             <TextView
                 android:id="@+id/tvChallengeTitle"
                 android:layout_width="match_parent"
@@ -57,7 +57,7 @@
                 android:textColor="#222222"
                 android:textSize="24sp"
                 android:textStyle="bold" />
-            <!-- 도전과제 설명 -->
+            <!-- 챌린지 설명 -->
             <TextView
                 android:id="@+id/tvChallengeDescription"
                 android:layout_width="match_parent"
@@ -190,7 +190,7 @@
                     android:textStyle="bold"
                     android:textColor="#888888" />
             </LinearLayout>
-            <!-- 도전과제 활동 등록 버튼 -->
+            <!-- 챌린지 활동 등록 버튼 -->
             <Button
                 android:id="@+id/btnSubmit"
                 android:layout_width="match_parent"

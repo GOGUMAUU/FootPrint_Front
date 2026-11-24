@@ -61,12 +61,12 @@
         android:backgroundTint="#287D46"
         android:spinnerMode="dropdown" />
 
-    <!-- 도전과제 유형 -->
+    <!-- 챌린지 유형 -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:text="도전과제 유형"
+        android:text="챌린지 유형"
         android:textColor="#287D46"
         android:textSize="16sp"
         android:textStyle="bold" />

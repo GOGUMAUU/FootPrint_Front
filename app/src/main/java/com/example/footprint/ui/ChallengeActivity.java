@@ -174,7 +174,7 @@ public class ChallengeActivity extends AppCompatActivity {
                 selectFilter("following")
         );
 
-        // 도전과제 목록 연결
+        // 챌린지 목록 연결
         challengeAdapter = new ChallengeAdapter();
 
         binding.rvAchievableChallenges.setLayoutManager(
@@ -199,6 +199,17 @@ public class ChallengeActivity extends AppCompatActivity {
 
         // 처음에는 전체 필터 선택
         selectFilter("all");
+
+        // 챌린지 만들기 화면으로 이동
+        binding.btnCreateChallenge.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    ChallengeActivity.this,
+                    CreateChallengeActivity.class
+            );
+
+            startActivity(intent);
+        });
         }
 
     @Override
@@ -289,7 +300,7 @@ public class ChallengeActivity extends AppCompatActivity {
         );
     }
 
-    // 필터 조건에 맞는 도전과제 목록 조회
+    // 필터 조건에 맞는 챌린지 목록 조회
     private void loadChallenges() {
 
         ApiService apiService = ApiClient.get();
@@ -337,7 +348,7 @@ public class ChallengeActivity extends AppCompatActivity {
                                 && response.body() != null) {
 
                             Log.d("ChallengeAPI",
-                                    "조회된 도전과제 수: "
+                                    "조회된 챌린지 수: "
                                             + response.body().LocalChallenges_totalCount);
 
                             allChallenges.clear();
@@ -379,7 +390,7 @@ public class ChallengeActivity extends AppCompatActivity {
 
                             Toast.makeText(
                                     ChallengeActivity.this,
-                                    "도전과제 목록을 불러오지 못했습니다.",
+                                    "챌린지 목록을 불러오지 못했습니다.",
                                     Toast.LENGTH_SHORT
                             ).show();
                         }
@@ -409,7 +420,7 @@ public class ChallengeActivity extends AppCompatActivity {
         );
     }
 
-    // 도전과제 제목 검색
+    // 챌린지 제목 검색
     private void setupSearch() {
 
         binding.etChallengeSearch.addTextChangedListener(
@@ -490,7 +501,7 @@ public class ChallengeActivity extends AppCompatActivity {
         );
 
 
-        // 3. 기존에 적용한 도전과제 유형 복원
+        // 3. 기존에 적용한 챌린지 유형 복원
         if ("SINGLE".equals(selectedQuestType)) {
 
             filterBinding.rgChallengeType.check(
@@ -546,7 +557,7 @@ public class ChallengeActivity extends AppCompatActivity {
                     getRegionIndex(defaultRegion)
             );
 
-            // 도전과제 유형 전체
+            // 챌린지 유형 전체
             filterBinding.rgChallengeType.check(
                     R.id.rbTypeAll
             );
@@ -573,7 +584,7 @@ public class ChallengeActivity extends AppCompatActivity {
                     : regionOptions[regionPosition];
 
 
-            // 선택된 도전과제 유형 저장
+            // 선택된 챌린지 유형 저장
             int typeId =
                     filterBinding.rgChallengeType
                             .getCheckedRadioButtonId();
@@ -643,7 +654,7 @@ public class ChallengeActivity extends AppCompatActivity {
         return 0;
     }
 
-    // 주소에서 도전과제 필터에 사용할 지역명 추출
+    // 주소에서 챌린지 필터에 사용할 지역명 추출
     private String normalizeRegion(String address) {
 
         if (address == null || address.trim().isEmpty()) {
@@ -833,7 +844,7 @@ public class ChallengeActivity extends AppCompatActivity {
             return;
         }
 
-        // 각 도전과제까지의 거리 계산
+        // 각 챌린지까지의 거리 계산
         for (Challenge challenge : allChallenges) {
 
             float[] results = new float[1];
@@ -849,7 +860,7 @@ public class ChallengeActivity extends AppCompatActivity {
             challenge.distanceMeters = results[0];
         }
 
-        // 현재 위치에서 가까운 도전과제부터 정렬
+        // 현재 위치에서 가까운 챌린지부터 정렬
         allChallenges.sort((a, b) ->
                 Float.compare(a.distanceMeters, b.distanceMeters)
         );

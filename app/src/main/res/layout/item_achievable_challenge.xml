@@ -16,7 +16,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:background="#9E9E9E" />
-    <!-- 도전과제 정보 -->
+    <!-- 챌린지 정보 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -29,7 +29,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <!-- 도전과제 제목 -->
+            <!-- 챌린지 제목 -->
             <TextView
                 android:id="@+id/tvChallengeTitle"
                 android:layout_width="match_parent"

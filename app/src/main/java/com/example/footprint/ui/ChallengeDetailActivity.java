@@ -58,7 +58,7 @@ public class ChallengeDetailActivity extends AppCompatActivity {
     // GPS 인증에 사용할 현재 위치
     private Location verificationLocation;
 
-    // 도전과제 ID
+    // 챌린지 ID
     private String challengeId;
 
     // 사진 선택 화면을 열고 결과를 받는 기능
@@ -92,7 +92,7 @@ public class ChallengeDetailActivity extends AppCompatActivity {
         );
         setContentView(binding.getRoot());
 
-        // 목록에서 전달받은 도전과제 정보
+        // 목록에서 전달받은 챌린지 정보
         challengeId = getIntent().getStringExtra("challengeId");
         String challengeTitle = getIntent().getStringExtra("challengeTitle");
         String challengeDescription = getIntent().getStringExtra("challengeDescription");
@@ -100,13 +100,13 @@ public class ChallengeDetailActivity extends AppCompatActivity {
 
         // 상세 화면에 정보 표시
         binding.tvChallengeTitle.setText(
-                challengeTitle != null ? challengeTitle : "도전과제"
+                challengeTitle != null ? challengeTitle : "챌린지"
         );
 
         binding.tvChallengeDescription.setText(
                 challengeDescription != null
                         ? challengeDescription
-                        : "도전과제 상세 설명을 준비 중입니다."
+                        : "챌린지 상세 설명을 준비 중입니다."
         );
 
         binding.tvChallengeCategory.setText(
@@ -314,7 +314,7 @@ public class ChallengeDetailActivity extends AppCompatActivity {
 
                             } else {
                                 binding.tvVerificationStatus.setText(
-                                        "도전과제 인증 위치가 아닙니다."
+                                        "챌린지 인증 위치가 아닙니다."
                                 );
                             }
 
@@ -414,7 +414,7 @@ public class ChallengeDetailActivity extends AppCompatActivity {
                                                     Toast.LENGTH_SHORT
                                             ).show();
 
-                                            // 사진 업로드 성공 후 도전과제 제출
+                                            // 사진 업로드 성공 후 챌린지 제출
                                             submitChallengeToServer();
                                         }
                                         else {
@@ -505,7 +505,7 @@ public class ChallengeDetailActivity extends AppCompatActivity {
                         if (response.isSuccessful()) {
                             Toast.makeText(
                                     ChallengeDetailActivity.this,
-                                    "도전과제 등록 완료!",
+                                    "챌린지 등록 완료!",
                                     Toast.LENGTH_SHORT
                             ).show();
 
@@ -514,7 +514,7 @@ public class ChallengeDetailActivity extends AppCompatActivity {
                         } else {
                             Toast.makeText(
                                     ChallengeDetailActivity.this,
-                                    "도전과제 등록 실패 (" + response.code() + ")",
+                                    "챌린지 등록 실패 (" + response.code() + ")",
                                     Toast.LENGTH_SHORT
                             ).show();
 
@@ -525,7 +525,7 @@ public class ChallengeDetailActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(Call<Void> call, Throwable t) {
-                        Log.e("ChallengeSubmit", "도전과제 제출 오류", t);
+                        Log.e("ChallengeSubmit", "챌린지 제출 오류", t);
 
                         Toast.makeText(
                                 ChallengeDetailActivity.this,

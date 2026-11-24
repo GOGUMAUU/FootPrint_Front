@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 선택된 배지 -->
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#E2F1CF" />
+            <corners android:radius="12dp" />
+            <stroke
+                android:width="2dp"
+                android:color="#287D46" />
+        </shape>
+    </item>
+
+    <!-- 선택되지 않은 배지 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FFF6DF" />
+            <corners android:radius="12dp" />
+            <stroke
+                android:width="2dp"
+                android:color="#FFF6DF" />
+        </shape>
+    </item>
+
+</selector>

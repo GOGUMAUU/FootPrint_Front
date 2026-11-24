@@ -118,7 +118,7 @@ public interface ApiService {
     @GET("api/challenges")
     Call<ChallengeListResponse> getChallenges();
 
-    // 필터링된 도전과제 목록 조회
+    // 필터링된 챌린지 목록 조회
     @GET("api/challenges")
     Call<ChallengeListResponse> getChallenges(
             @Query("category") String category,
