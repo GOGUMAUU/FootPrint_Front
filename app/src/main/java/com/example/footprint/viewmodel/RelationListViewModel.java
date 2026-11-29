@@ -8,7 +8,7 @@ import java.util.*;
 import retrofit2.*;
 
 public final class RelationListViewModel extends ViewModel {
-    public static final class Row { public long userId, relationId; public String nickname; }
+    public static final class Row { public long userId, relationId; public String nickname, profileImageUrl; }
     public final MutableLiveData<List<Row>> rows = new MutableLiveData<>(Collections.emptyList());
     public final MutableLiveData<Boolean> busy = new MutableLiveData<>(false), more = new MutableLiveData<>(false);
     public final MutableLiveData<String> error = new MutableLiveData<>("");
@@ -44,6 +44,7 @@ public final class RelationListViewModel extends ViewModel {
                         JsonObject outer = item.getAsJsonObject();
                         JsonObject user = type.equals("requests") ? outer.getAsJsonObject("requester") : type.equals("blocks") ? outer.getAsJsonObject("user") : outer;
                         Row row = new Row(); row.userId = user.get("userId").getAsLong(); row.nickname = user.get("nickname").getAsString();
+                        if (user.has("profileImageUrl") && !user.get("profileImageUrl").isJsonNull()) row.profileImageUrl = user.get("profileImageUrl").getAsString();
                         row.relationId = type.equals("requests") ? outer.get("followId").getAsLong() : row.userId; loaded.add(row);
                     }
                     boolean hasNext = r.body().get("hasNext").getAsBoolean();

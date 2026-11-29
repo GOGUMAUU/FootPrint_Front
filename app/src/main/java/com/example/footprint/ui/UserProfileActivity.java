@@ -46,8 +46,10 @@ public final class UserProfileActivity extends AppCompatActivity {
         binding.follow.setOnClickListener(v -> {
             com.example.footprint.data.model.UserProfile user = model.profile.getValue(); if (user == null) return;
             String action = user.blockedByMe ? "unblock" : "NONE".equals(user.outgoingFollowStatus) ? "follow" : "unfollow";
-            new androidx.appcompat.app.AlertDialog.Builder(this).setMessage("관계를 변경할까요?").setNegativeButton("취소", null)
-                    .setPositiveButton("확인", (d,w) -> model.relationship(action, id)).show();
+            FollowActionDialog.show(this, user.blockedByMe ? "차단을 해제할까요?"
+                    : "NONE".equals(user.outgoingFollowStatus) ? "팔로우할까요?"
+                    : "PENDING".equals(user.outgoingFollowStatus) ? "팔로우 요청을 취소할까요?"
+                    : "언팔로우할까요?", () -> model.relationship(action, id));
         });
         binding.block.setOnClickListener(v -> {
             com.example.footprint.data.model.UserProfile user = model.profile.getValue(); if (user == null) return;
@@ -83,7 +85,7 @@ public final class UserProfileActivity extends AppCompatActivity {
             binding.details.setText("비공개 계정");
             String image = user.profileImageUrl;
             if (image != null && image.startsWith("/")) image = okhttp3.HttpUrl.get(com.example.footprint.BuildConfig.API_BASE_URL).resolve(image).toString();
-            Glide.with(this).load(image).placeholder(com.example.footprint.R.drawable.ic_basic_profile).error(com.example.footprint.R.drawable.ic_basic_profile).into(binding.photo);
+            com.example.footprint.util.ProfileImages.load(binding.photo, image);
         });
         binding.seeMap.setOnClickListener(v -> {
             com.example.footprint.data.model.UserProfile user = model.profile.getValue();

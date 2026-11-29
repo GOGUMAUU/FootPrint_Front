@@ -1,0 +1,6 @@
+<resources>
+    <color name="cream_startup">#FFF6DE</color>
+    <style name="Theme.FootPrint.Startup" parent="Theme.FootPrint">
+        <item name="android:windowBackground">@drawable/bg_startup_logo</item>
+    </style>
+</resources>

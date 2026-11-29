@@ -11,6 +11,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical">
         <TextView
+            android:fontFamily="@font/gowun_dodum"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
@@ -35,6 +36,7 @@
         android:layout_marginTop="12dp"
         android:layout_marginHorizontal="16dp">
         <de.hdodenhof.circleimageview.CircleImageView
+            android:id="@+id/myAvatar"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:src="@drawable/ic_basic_profile"
@@ -42,6 +44,7 @@
             app:civ_border_color="#173E00"
             android:importantForAccessibility="no" />
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/myCode"
             android:layout_width="0dp"
             android:layout_weight="1"
@@ -50,9 +53,11 @@
             android:text="@string/activity_user_search_my_code_text"
             android:textColor="#2F7D46"
             android:textSize="18sp" />
-        <com.google.android.material.button.MaterialButton
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/copyCode"
             style="@style/ProfileAction"
+            android:background="@drawable/bg_fp_btn_green"
+            android:textColor="#FFFFFF"
             android:layout_width="wrap_content"
             android:text="@string/activity_user_search_copy_code_text" />
     </LinearLayout>
@@ -63,6 +68,7 @@
         android:padding="16dp"
         android:gravity="center_vertical">
         <EditText
+            android:fontFamily="@font/gowun_dodum"
             android:id="@+id/etSearch"
             android:layout_width="0dp"
             android:layout_weight="1"
@@ -75,15 +81,18 @@
             android:textColor="#76583D"
             android:textColorHint="#A99985"
             android:textSize="15sp" />
-        <com.google.android.material.button.MaterialButton
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSearch"
             style="@style/ProfileAction"
+            android:background="@drawable/bg_fp_btn_green"
+            android:textColor="#FFFFFF"
             android:layout_width="wrap_content"
             android:layout_marginStart="8dp"
             android:text="@string/activity_user_search_btn_search_text"
             android:textSize="14sp" />
     </LinearLayout>
     <TextView
+            android:fontFamily="@font/gowun_dodum"
         android:id="@+id/tvPolicy"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -102,7 +111,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
-    <com.google.android.material.button.MaterialButton
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnMore"
         style="@style/ProfileSecondary"
         android:text="@string/activity_user_search_btn_more_text"
