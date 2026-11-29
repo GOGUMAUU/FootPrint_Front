@@ -283,21 +283,17 @@ public class ChallengeActivity extends AppCompatActivity {
     // 선택되지 않은 필터 디자인
     private void resetFilter(TextView filterButton) {
         filterButton.setBackgroundResource(
-                R.drawable.bg_filter_normal
+                R.drawable.bg_ch_chip_off
         );
-        filterButton.setTextColor(
-                android.graphics.Color.BLACK
-        );
+        filterButton.setTextColor(0xFF75664D);
     }
 
     // 선택된 필터 디자인
     private void activateFilter(TextView filterButton) {
         filterButton.setBackgroundResource(
-                R.drawable.bg_filter_selected
+                R.drawable.bg_ch_chip_on
         );
-        filterButton.setTextColor(
-                android.graphics.Color.WHITE
-        );
+        filterButton.setTextColor(android.graphics.Color.WHITE);
     }
 
     // 필터 조건에 맞는 챌린지 목록 조회
@@ -374,6 +370,11 @@ public class ChallengeActivity extends AppCompatActivity {
                                 challenge.category = item.category;
                                 challenge.creatorId = item.creatorId;
                                 challenge.questType = item.questType;
+
+                                // 배지 및 차수 진행 현황
+                                challenge.iconUrl = item.iconUrl;
+                                challenge.totalSteps = Math.max(1, item.totalSteps);
+                                challenge.completedSteps = item.completedSteps;
 
                                 allChallenges.add(challenge);
                             }
@@ -484,12 +485,12 @@ public class ChallengeActivity extends AppCompatActivity {
         ArrayAdapter<String> regionAdapter =
                 new ArrayAdapter<>(
                         this,
-                        android.R.layout.simple_spinner_item,
+                        R.layout.item_ch_spinner,
                         regionOptions
                 );
 
         regionAdapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
+                R.layout.item_ch_spinner_dropdown
         );
 
         filterBinding.spinnerRegion.setAdapter(regionAdapter);
@@ -632,6 +633,15 @@ public class ChallengeActivity extends AppCompatActivity {
 
         // BottomSheet 화면에 표시
         dialog.show();
+
+        // 기본 흰 배경을 없애 둥근 크림색 시트가 보이도록
+        android.view.View sheet = dialog.findViewById(
+                com.google.android.material.R.id.design_bottom_sheet
+        );
+
+        if (sheet != null) {
+            sheet.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        }
     }
 
     // 지역 이름에 해당하는 Spinner 위치 찾기

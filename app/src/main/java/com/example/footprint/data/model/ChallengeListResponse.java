@@ -28,5 +28,9 @@ public class ChallengeListResponse {
 
         // 챌린지 유형
         public String questType;
+
+        // 전체 차수 / 내가 인증한 차수
+        public int totalSteps;
+        public int completedSteps;
     }
 }

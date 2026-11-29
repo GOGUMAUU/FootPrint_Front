@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 챌린지 필터 칩: 선택 안 됨 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#EAD9AE" />
+            <corners android:radius="100dp" />
+        </shape>
+    </item>
+    <item android:bottom="3dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFDF4" />
+            <stroke android:width="2dp" android:color="#EAD9AE" />
+            <corners android:radius="100dp" />
+        </shape>
+    </item>
+</layer-list>

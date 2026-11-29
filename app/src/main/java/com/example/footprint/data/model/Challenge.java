@@ -26,4 +26,11 @@ public class Challenge {
 
     // 챌린지 유형
     public String questType;
+
+    // 배지 이미지 ("badge:<id>" 또는 이미지 주소)
+    public String iconUrl;
+
+    // 전체 차수 / 내가 인증한 차수
+    public int totalSteps = 1;
+    public int completedSteps;
 }

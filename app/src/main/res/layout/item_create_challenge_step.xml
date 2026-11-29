@@ -4,8 +4,8 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="12dp"
     android:orientation="vertical"
-    android:background="@drawable/bg_create_input"
-    android:padding="16dp">
+    android:background="@drawable/bg_ch_step_card"
+    android:padding="18dp">
 
     <!-- 단계 헤더 및 삭제 버튼 -->
     <LinearLayout
@@ -25,7 +25,7 @@
             android:text="2차 챌린지 정보"
             android:textColor="#287D46"
             android:textSize="16sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/jua" />
 
         <ImageView
             android:id="@+id/ivStepToggle"
@@ -67,6 +67,7 @@
 
         <!-- 단계별 챌린지 제목 -->
         <EditText
+            android:fontFamily="@font/gowun_dodum"
             android:id="@+id/etStepTitle"
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -89,7 +90,7 @@
             android:text="인증 장소"
             android:textColor="#75664D"
             android:textSize="14sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/jua" />
 
         <!-- 선택한 장소 표시 영역 -->
         <LinearLayout
@@ -133,7 +134,7 @@
             android:text="지도에서 장소 선택"
             android:textColor="#287D46"
             android:textSize="14sp"
-            android:textStyle="bold"
+            android:fontFamily="@font/jua"
             android:clickable="true"
             android:focusable="true" />
 
@@ -161,9 +162,11 @@
                 android:text="인증 장소 이름"
                 android:textColor="#75664D"
                 android:textSize="14sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/jua" />
 
             <EditText
+
+                android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/etStepLocationName"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"

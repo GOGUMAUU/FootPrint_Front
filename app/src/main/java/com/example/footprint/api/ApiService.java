@@ -4,6 +4,9 @@ import com.example.footprint.data.model.ApiResponse;
 import com.example.footprint.data.model.Challenge;
 import com.example.footprint.data.model.ChallengeListResponse;
 import com.example.footprint.data.model.CreateChallengeRequest;
+import com.example.footprint.data.model.ChallengeDetail;
+import com.example.footprint.data.model.StepGuestbookCandidates;
+import com.example.footprint.data.model.StepVerifyResult;
 import com.example.footprint.data.model.CreateChallengeResponse;
 import com.example.footprint.data.model.BadgeListResponse;
 import com.example.footprint.data.model.Guestbook;
@@ -168,6 +171,31 @@ public interface ApiService {
     @POST("api/challenges")
     Call<CreateChallengeResponse> createChallenge(
             @Body CreateChallengeRequest request
+    );
+
+    // 챌린지 삭제 (만든 사람만)
+    @DELETE("api/challenges/{challengeId}")
+    Call<Void> deleteChallenge(@Path("challengeId") long challengeId);
+
+    // 챌린지 상세 (차수 및 내 인증 현황)
+    @GET("api/challenges/{challengeId}")
+    Call<ChallengeDetail> getChallengeDetail(
+            @Path("challengeId") long challengeId
+    );
+
+    // 차수 인증에 사용할 수 있는 내 방명록
+    @GET("api/challenges/{challengeId}/steps/{stepId}/guestbooks")
+    Call<StepGuestbookCandidates> getStepGuestbooks(
+            @Path("challengeId") long challengeId,
+            @Path("stepId") long stepId
+    );
+
+    // 방명록으로 차수 인증
+    @POST("api/challenges/{challengeId}/steps/{stepId}/verify")
+    Call<StepVerifyResult> verifyChallengeStep(
+            @Path("challengeId") long challengeId,
+            @Path("stepId") long stepId,
+            @Body Map<String, Long> body
     );
 
 
