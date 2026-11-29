@@ -37,7 +37,7 @@ public final class AuthRepository {
         Call<AuthTokens> call = api.login(body);
         call.enqueue(new Callback<AuthTokens>() {
             @Override public void onResponse(Call<AuthTokens> c, Response<AuthTokens> response) {
-                if (!response.isSuccessful()) { result.complete(error(response.code())); return; }
+                if (!response.isSuccessful()) { result.complete(error(response)); return; }
                 if (response.body() == null || !response.body().isValid()) { result.complete("인증 응답 형식을 확인해 주세요."); return; }
                 try { store.save(response.body()); result.complete(null); }
                 catch (IllegalStateException e) { result.complete("인증 정보를 안전하게 저장하지 못했습니다."); }
@@ -57,10 +57,24 @@ public final class AuthRepository {
         body.put("consents", consents);
         Call<Void> call = api.signup(body);
         call.enqueue(new Callback<Void>() {
-            @Override public void onResponse(Call<Void> c, Response<Void> r) { result.complete(r.isSuccessful() ? null : error(r.code())); }
+            @Override
+            public void onResponse(Call<Void> c, Response<Void> r) {
+                result.complete(r.isSuccessful() ? null : error(r));
+            }
             @Override public void onFailure(Call<Void> c, Throwable t) { if (!c.isCanceled()) result.complete("네트워크 연결을 확인해 주세요."); }
         });
         return call;
+    }
+    private static String error(Response<?> response) {
+        String fallback = error(response.code());
+        if (response.errorBody() == null) return fallback;
+        try (okhttp3.ResponseBody body = response.errorBody()) {
+            com.google.gson.JsonObject json = new com.google.gson.Gson().fromJson(body.string(), com.google.gson.JsonObject.class);
+            String code = json.has("code") && json.get("code").isJsonPrimitive() ? json.get("code").getAsString() : "";
+            String message = json.has("message") && json.get("message").isJsonPrimitive() ? json.get("message").getAsString() : fallback;
+            if ("EMAIL_ALREADY_EXISTS".equals(code)) message = "이미 가입된 이메일입니다.";
+            return message + (code.isEmpty() ? "" : "\n오류 코드: " + code);
+        } catch (Exception ignored) { return fallback; }
     }
     private static String error(int status) {
         switch (status) {

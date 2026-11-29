@@ -44,9 +44,10 @@ public final class RelationListActivity extends AppCompatActivity {
                     public void onBindViewHolder(Holder holder, int position) {
                         FriendCard card = (FriendCard) holder.itemView;
                         RelationListViewModel.Row row = rows.get(position);
+                        com.example.footprint.util.ProfileImages.load(card.avatar, row.profileImageUrl);
                         card.name.setText(row.nickname); card.subtitle.setText("답을 기다리는 중이에요"); card.actions.removeAllViews();
                         TextView status = new TextView(RelationListActivity.this);
-                        status.setText("대기 중"); status.setTextColor(android.graphics.Color.parseColor("#9A6B32"));
+                        status.setText("대기 중"); status.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(RelationListActivity.this, com.example.footprint.R.font.jua)); status.setTextColor(android.graphics.Color.parseColor("#9A6B32"));
                         status.setTextSize(13); status.setPadding(card.dp(12),card.dp(8),card.dp(12),card.dp(8));
                         android.graphics.drawable.GradientDrawable background = new android.graphics.drawable.GradientDrawable();
                         background.setColor(android.graphics.Color.parseColor("#FFE8C4")); background.setCornerRadius(card.dp(20));
@@ -71,10 +72,13 @@ public final class RelationListActivity extends AppCompatActivity {
                 public void onBindViewHolder(Holder holder,int position) {
                     FriendCard box = (FriendCard)holder.itemView; box.actions.removeAllViews(); RelationListViewModel.Row row = rows.get(position);
                     box.name.setText(row.nickname); box.subtitle.setText(type.equals("requests") ? "나를 팔로우하고 싶어 해요" : "프로필 보기"); View profile = box;
+                    com.example.footprint.util.ProfileImages.load(box.avatar, row.profileImageUrl);
                     profile.setOnClickListener(v -> startActivity(new android.content.Intent(RelationListActivity.this, UserProfileActivity.class).putExtra("userId",row.userId)));
                     if (own && !type.equals("followers")) {
                         Button action = box.action(type.equals("requests") ? "수락" : type.equals("blocks") ? "차단 해제" : "언팔로우", true);
-                        action.setOnClickListener(v -> new AlertDialog.Builder(RelationListActivity.this).setMessage(action.getText()+"할까요?").setNegativeButton("취소",null).setPositiveButton("확인",(d,w)->model.act(row,true)).show());
+                        action.setOnClickListener(v -> FollowActionDialog.show(RelationListActivity.this,
+                                type.equals("requests") ? "팔로우를 수락할까요?" : type.equals("blocks") ? "차단을 해제할까요?" : "언팔로우할까요?",
+                                () -> model.act(row,true)));
                         if (type.equals("requests")) { Button reject = box.action("거절", false); reject.setOnClickListener(v -> model.act(row,false)); }
                     }
                 }

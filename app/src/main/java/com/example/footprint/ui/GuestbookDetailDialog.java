@@ -46,6 +46,7 @@ public class GuestbookDetailDialog extends DialogFragment {
     private boolean liked;
     private long likeCount;
     private boolean busy;
+    private Call<?> authorCall;
 
     public static void open(FragmentManager fm, long id, @Nullable Double lat, @Nullable Double lng) {
         GuestbookDetailDialog f = new GuestbookDetailDialog();
@@ -96,11 +97,16 @@ public class GuestbookDetailDialog extends DialogFragment {
         binding.btnLike.setOnClickListener(v -> toggleLike());
         binding.btnDelete.setOnClickListener(v -> confirmDelete());
         binding.btnEdit.setOnClickListener(v -> openEdit());
-        load();
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (binding != null) load();
     }
 
     @Override
     public void onDestroyView() {
+        if (authorCall != null) authorCall.cancel();
         super.onDestroyView();
         binding = null;
     }
@@ -128,6 +134,14 @@ public class GuestbookDetailDialog extends DialogFragment {
     }
 
     private void bind(GuestbookDetail d) {
+        if (authorCall != null) authorCall.cancel();
+        com.example.footprint.util.ProfileImages.load(binding.authorAvatar, null);
+        if (d.userId != null) {
+            authorCall = new com.example.footprint.data.repository.ProfileRepository().load(d.userId, (user, error) -> {
+                if (binding != null && user != null) com.example.footprint.util.ProfileImages.load(binding.authorAvatar, user.profileImageUrl);
+            });
+            binding.authorAvatar.setOnClickListener(v -> startActivity(new android.content.Intent(requireContext(), UserProfileActivity.class).putExtra("userId", d.mine ? 0L : d.userId)));
+        }
         liked = d.liked;
         likeCount = d.likeCount;
         binding.progress.setVisibility(View.GONE);
@@ -144,6 +158,38 @@ public class GuestbookDetailDialog extends DialogFragment {
         binding.ownerRow.setVisibility(d.mine ? View.VISIBLE : View.GONE);
         binding.btnEdit.setTag(d);
         renderLike();
+        renderFootprint(d);
+        if (d.letter) styleAsLetter(d);
+    }
+
+    /** 👣 다녀간 발자국 (편지는 표시 안 함) */
+    private void renderFootprint(GuestbookDetail d) {
+        if (d.letter) { binding.tvFootprint.setVisibility(View.GONE); return; }
+        String text = d.footprintCount == 0
+                ? "👣 아직 다녀간 사람이 없어요"
+                : "👣 " + d.footprintCount + "명이 다녀갔어요" + (d.todayFootprintCount > 0 ? " · 오늘 " + d.todayFootprintCount + "명" : "");
+        binding.tvFootprint.setText(text);
+        binding.tvFootprint.setVisibility(View.VISIBLE);
+    }
+
+    /** 💌 그 자리에서 열리는 편지: 같은 카드 구조에 연핑크 편지지 느낌 */
+    private void styleAsLetter(GuestbookDetail d) {
+        binding.getRoot().setBackgroundResource(R.drawable.bg_fp_card_letter);
+        binding.tvTitle.setTextColor(0xFFC0607A);
+        String from = d.nickname == null || d.nickname.isEmpty() ? "친구" : d.nickname;
+        String to = d.recipientNickname == null || d.recipientNickname.isEmpty() ? "친구" : d.recipientNickname;
+        binding.tvTitle.setText(d.mine ? "💌 " + to + "에게 보낸 편지" : "💌 " + from + "의 편지");
+        binding.tvContent.setBackgroundResource(R.drawable.bg_fp_letter_paper);
+        binding.tvContent.setTextColor(0xFF6B3A48);
+        binding.tvChipVis.setBackgroundResource(R.drawable.bg_fp_chip_letter);
+        binding.tvChipVis.setTextColor(0xFFB5546C);
+        if (d.mine) {
+            binding.tvChipVis.setText(d.letterOpenedAt == null ? "아직 안 열어봤어요" : to + "님이 열어봤어요");
+        } else {
+            binding.tvChipVis.setText("나에게 온 편지");
+        }
+        // 편지는 받는 사람·공개 범위를 바꿀 수 없어서 수정 대신 삭제만
+        binding.btnEdit.setVisibility(View.GONE);
     }
 
     private void showError(String message) {

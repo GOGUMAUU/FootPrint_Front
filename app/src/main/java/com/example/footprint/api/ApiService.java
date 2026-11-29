@@ -48,7 +48,8 @@ public interface ApiService {
             @Query("latitude") double latitude,
             @Query("longitude") double longitude,
             @Query("zoomLevel") int zoomLevel,
-            @Query("sort") String sort);
+            @Query("pick") String pick,       // 묶음 대표 기준: recommended | popular | latest
+            @Query("period") String period);  // null | 7d | 30d
 
     @POST("api/maps/guestbooks/{guestbookId}/check-distance")
     Call<Void> checkDistance(@Path("guestbookId") String guestbookId,
@@ -65,7 +66,30 @@ public interface ApiService {
             @Query("eastLng") double eastLng,
             @Query("period") String period,
             @Query("ageGroup") String ageGroup,
+            @Query("pick") String pick);      // 묶음 대표 기준: recommended | popular | latest
+
+    /** 게시판: 클러스터에 묶인 방명록 목록. ids = clusterIds 콤마 구분 */
+    @GET("api/maps/guestbooks/cluster")
+    Call<List<Guestbook>> getClusterGuestbooks(
+            @Query("ids") String ids,
+            @Query("latitude") Double latitude,
+            @Query("longitude") Double longitude,
             @Query("sort") String sort);
+
+    // ---------- 💌 그 자리에서 열리는 편지 ----------
+    @GET("api/letters/inbox")
+    Call<List<com.example.footprint.data.model.LetterSummary>> getLetterInbox(
+            @Query("lat") Double lat, @Query("lng") Double lng);
+
+    @GET("api/letters/sent")
+    Call<List<com.example.footprint.data.model.LetterSummary>> getLetterSent();
+
+    @GET("api/letters/unread-count")
+    Call<com.example.footprint.data.model.LetterSummary.UnreadCount> getLetterUnreadCount();
+
+    /** 👣 게시판 상단 발자국 수. ids = clusterIds 콤마 구분 */
+    @GET("api/maps/guestbooks/cluster/footprints")
+    Call<com.example.footprint.data.model.Footprints> getClusterFootprints(@Query("ids") String ids);
 
     @GET("api/maps/search")
     Call<ApiResponse<List>> searchPlaces(
@@ -174,4 +198,8 @@ public interface ApiService {
     Call<PageResponse<UserSummary>> getUserFollowers(@Path("userId") long userId, @Query("size") int size);
     @GET("api/users/{userId}/following")
     Call<PageResponse<UserSummary>> getUserFollowing(@Path("userId") long userId);
+
+    @GET("api/users/{userId}/following")
+    Call<PageResponse<UserSummary>> getUserFollowing(@Path("userId") long userId,
+                                                     @Query("page") int page, @Query("size") int size);
 }

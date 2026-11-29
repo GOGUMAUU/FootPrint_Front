@@ -26,6 +26,7 @@
                 android:src="@drawable/ic_relations_back"
                 android:contentDescription="@string/activity_account_back_content_description" />
             <TextView
+            android:fontFamily="@font/gowun_dodum"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
@@ -41,6 +42,7 @@
             android:background="@drawable/bg_profile_card"
             android:padding="20dp">
             <TextView
+            android:fontFamily="@font/gowun_dodum"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/change_password"
@@ -48,10 +50,12 @@
                 android:textColor="#2F7D46"
                 android:textStyle="bold" />
             <TextView
+            android:fontFamily="@font/gowun_dodum"
                 style="@style/AuthLabel"
                 android:text="@string/activity_account_current_password_text"
                 android:labelFor="@id/currentPassword" />
             <EditText
+            android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/currentPassword"
                 style="@style/AuthInput"
                 android:hint="@string/activity_account_current_password_hint"
@@ -59,10 +63,12 @@
                 android:autofillHints="password"
                 android:saveEnabled="false" />
             <TextView
+            android:fontFamily="@font/gowun_dodum"
                 style="@style/AuthLabel"
                 android:text="@string/activity_account_new_password_text"
                 android:labelFor="@id/newPassword" />
             <EditText
+            android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/newPassword"
                 style="@style/AuthInput"
                 android:hint="@string/activity_account_new_password_hint"
@@ -70,10 +76,12 @@
                 android:autofillHints="newPassword"
                 android:saveEnabled="false" />
             <TextView
+            android:fontFamily="@font/gowun_dodum"
                 style="@style/AuthLabel"
                 android:text="@string/activity_account_confirm_password_text"
                 android:labelFor="@id/confirmPassword" />
             <EditText
+            android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/confirmPassword"
                 style="@style/AuthInput"
                 android:hint="@string/activity_account_confirm_password_hint"
@@ -81,6 +89,7 @@
                 android:autofillHints="newPassword"
                 android:saveEnabled="false" />
             <TextView
+            android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/error"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -91,7 +100,7 @@
                 android:textSize="13sp"
                 android:accessibilityLiveRegion="polite"
                 android:visibility="gone" />
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/changePassword"
                 style="@style/ProfileAction"
                 android:layout_height="52dp"
@@ -107,6 +116,7 @@
             android:background="@drawable/bg_profile_card"
             android:padding="20dp">
             <TextView
+            android:fontFamily="@font/gowun_dodum"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/account_management_title"
@@ -114,13 +124,13 @@
                 android:textColor="#2F7D46"
                 android:textStyle="bold"
                 android:layout_marginBottom="12dp" />
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/logout"
                 style="@style/ProfileSecondary"
                 android:layout_height="52dp"
                 android:text="@string/activity_account_logout_text"
                 android:letterSpacing="0" />
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/deleteAccount"
                 style="@style/ProfileSecondary"
                 android:layout_height="52dp"

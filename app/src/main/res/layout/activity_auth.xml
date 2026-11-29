@@ -35,14 +35,15 @@
                     android:layout_height="112dp"
                     android:src="@drawable/ic_basic_profile"
                     android:importantForAccessibility="no" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                <ImageView
+                    android:layout_width="240dp"
+                    android:layout_height="112dp"
                     android:layout_marginTop="12dp"
-                    android:text="@string/app_name"
-                    android:textSize="40sp"
-                    android:textColor="#2F7D46" />
+                    android:contentDescription="@string/app_name"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/logo" />
                 <TextView
+            android:fontFamily="@font/gowun_dodum"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -66,6 +67,7 @@
                     android:src="@drawable/ic_relations_back"
                     android:contentDescription="@string/activity_auth_back_content_description" />
                 <TextView
+            android:fontFamily="@font/jua"
                     android:id="@+id/title"
                     android:layout_width="0dp"
                     android:layout_weight="1"
@@ -76,6 +78,7 @@
                     android:textColor="#2F7D46" />
             </LinearLayout>
             <TextView
+            android:fontFamily="@font/jua"
                 android:id="@+id/welcome"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -94,30 +97,36 @@
                 android:paddingTop="8dp"
                 android:paddingBottom="20dp">
                 <TextView
+            android:fontFamily="@font/gowun_dodum"
                     style="@style/AuthLabel"
                     android:text="@string/activity_auth_email_text"
                     android:labelFor="@id/email" />
                 <EditText
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/email"
                     style="@style/AuthInput"
                     android:hint="@string/activity_auth_email_hint"
                     android:inputType="textEmailAddress"
                     android:autofillHints="emailAddress" />
                 <TextView
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/nicknameLabel"
                     style="@style/AuthLabel"
                     android:text="@string/activity_auth_nickname_label_text"
                     android:labelFor="@id/nickname" />
                 <EditText
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/nickname"
                     style="@style/AuthInput"
                     android:hint="@string/activity_auth_nickname_hint"
                     android:inputType="textPersonName" />
                 <TextView
+            android:fontFamily="@font/gowun_dodum"
                     style="@style/AuthLabel"
                     android:text="@string/activity_auth_password_text"
                     android:labelFor="@id/password" />
                 <EditText
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/password"
                     style="@style/AuthInput"
                     android:hint="@string/activity_auth_password_hint"
@@ -125,17 +134,20 @@
                     android:autofillHints="password"
                     android:saveEnabled="false" />
                 <TextView
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/confirmationLabel"
                     style="@style/AuthLabel"
                     android:text="@string/activity_auth_confirmation_label_text"
                     android:labelFor="@id/confirmation" />
                 <EditText
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/confirmation"
                     style="@style/AuthInput"
                     android:hint="@string/activity_auth_confirmation_hint"
                     android:inputType="textPassword"
                     android:saveEnabled="false" />
                 <CheckBox
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/showPassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -145,10 +157,20 @@
                     android:buttonTint="#2F7D46"
                     android:saveEnabled="false" />
                 <CheckBox
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/terms"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:buttonTint="#2F7D46"
                     android:text="@string/activity_auth_terms_text"
+                    android:textColor="#76583D"
+                    android:visibility="gone" />
+                <CheckBox
+                    android:id="@+id/locationTerms"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="#2F7D46"
+                    android:text="[필수] 위치기반서비스 이용약관에 동의해요"
                     android:textColor="#76583D"
                     android:visibility="gone" />
                 <Button
@@ -158,12 +180,14 @@
                     android:text="@string/activity_auth_read_terms_text"
                     android:visibility="gone" />
                 <CheckBox
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/marketing"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/activity_auth_marketing_text"
                     android:visibility="gone" />
                 <TextView
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/error"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -179,23 +203,32 @@
                     android:layout_height="32dp"
                     android:layout_gravity="center_horizontal"
                     android:visibility="gone" />
-                <com.google.android.material.button.MaterialButton
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/submit"
                     style="@style/ProfileAction"
+                    android:background="@drawable/bg_fp_btn_green"
+                    android:textColor="#FFFFFF"
                     android:layout_height="56dp"
                     android:layout_marginTop="8dp"
                     android:text="@string/activity_auth_submit_text"
                     android:textSize="19sp"
-                    android:letterSpacing="0"
-                    app:cornerRadius="28dp" />
+                    android:letterSpacing="0" />
             </LinearLayout>
-            <com.google.android.material.button.MaterialButton
+            <TextView
                 android:id="@+id/switchMode"
-                style="@style/ProfileSecondary"
                 android:layout_width="wrap_content"
+                android:layout_height="48dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="18dp"
+                android:background="?attr/selectableItemBackground"
+                android:fontFamily="@font/gowun_dodum"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
                 android:text="@string/activity_auth_switch_mode_text"
+                android:textColor="#2F7D46"
+                android:textSize="16sp"
+                android:clickable="true"
+                android:focusable="true"
                 android:letterSpacing="0" />
         </LinearLayout>
     </ScrollView>

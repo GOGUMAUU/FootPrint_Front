@@ -105,7 +105,7 @@
     <string name="activity_profile_nav_map_text">지도</string>
     <string name="activity_profile_nav_friends_text">친구</string>
     <string name="activity_profile_nav_challenges_text">챌린지</string>
-    <string name="activity_profile_nav_profile_text">내 정보</string>
+    <string name="activity_profile_nav_profile_text">마이페이지</string>
     <string name="activity_profile_map_tv_title_text">사용자 지도</string>
     <string name="activity_relations_title_text">팔로우 요청</string>
     <string name="activity_relations_received_heading_text">받은 요청</string>
