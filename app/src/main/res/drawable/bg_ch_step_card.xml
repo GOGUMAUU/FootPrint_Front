@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 챌린지 만들기: 단계 카드 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFFDF4" />
+    <stroke android:width="3dp" android:color="#EAD9AE" />
+    <corners android:radius="24dp" />
+</shape>

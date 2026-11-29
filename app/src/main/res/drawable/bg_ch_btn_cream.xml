@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 챌린지 팝업: 취소 버튼 (크림색, 아래 두께감) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#EAD9AE" />
+            <corners android:radius="102dp" />
+        </shape>
+    </item>
+    <item android:bottom="4dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFF6DC" />
+            <stroke android:width="2dp" android:color="#EAD9AE" />
+            <corners android:radius="100dp" />
+        </shape>
+    </item>
+</layer-list>

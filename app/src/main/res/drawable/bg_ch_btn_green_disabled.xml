@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 챌린지 팝업: 비활성 초록 버튼 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#9DB98F" />
+            <corners android:radius="102dp" />
+        </shape>
+    </item>
+    <item android:bottom="5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#B8D1A8" />
+            <corners android:radius="100dp" />
+        </shape>
+    </item>
+</layer-list>

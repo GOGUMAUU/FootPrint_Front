@@ -16,3 +16,6 @@ local.properties
 *.jks
 *.keystore
 /.kotlin/
+
+# 개인 기기 설정 (커밋 제외)
+.idea/deviceManager.xml

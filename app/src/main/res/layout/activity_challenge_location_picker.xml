@@ -17,21 +17,23 @@
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_arrow_back"
-            android:contentDescription="뒤로 가기" />
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_fp_back"
+            android:contentDescription="뒤로가기"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_fp_back" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center"
+            android:layout_marginStart="10dp"
             android:text="인증 장소 선택"
-            android:textColor="#287D46"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:textColor="#2F7A44"
+            android:textSize="24sp"
+            android:fontFamily="@font/jua" />
 
         <Space
             android:layout_width="40dp"
@@ -51,6 +53,8 @@
         android:background="@drawable/bg_create_input">
 
         <EditText
+
+            android:fontFamily="@font/gowun_dodum"
             android:id="@+id/etPlaceSearch"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -73,7 +77,7 @@
             android:gravity="center"
             android:text="검색"
             android:textColor="#287D46"
-            android:textStyle="bold"
+            android:fontFamily="@font/jua"
             android:clickable="true"
             android:focusable="true" />
 
@@ -152,7 +156,7 @@
             android:text="장소를 선택해 주세요"
             android:textColor="#287D46"
             android:textSize="18sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/jua" />
 
         <TextView
             android:id="@+id/tvSelectedPlaceAddress"
@@ -182,11 +186,12 @@
         android:layout_marginTop="16dp"
         android:layout_marginBottom="16dp"
         android:background="@drawable/bg_create_submit"
+        android:paddingBottom="5dp"
         android:gravity="center"
         android:text="이 장소 선택하기"
         android:textColor="#FFFFFF"
         android:textSize="16sp"
-        android:textStyle="bold"
+        android:fontFamily="@font/jua"
         android:enabled="false"
         android:alpha="0.5"
         android:clickable="true"
