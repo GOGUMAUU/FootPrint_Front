@@ -7,12 +7,15 @@
     android:background="@drawable/bg_create_input"
     android:padding="16dp">
 
-    <!-- 단계 제목 및 삭제 버튼 -->
+    <!-- 단계 헤더 및 삭제 버튼 -->
     <LinearLayout
+        android:id="@+id/layoutStepHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:clickable="true"
+        android:focusable="true">
 
         <TextView
             android:id="@+id/tvStepHeader"
@@ -23,6 +26,14 @@
             android:textColor="#287D46"
             android:textSize="16sp"
             android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/ivStepToggle"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_challenge_expand"
+            android:rotation="180"
+            android:contentDescription="챌린지 정보 펼치기 및 접기" />
 
         <ImageButton
             android:id="@+id/btnDeleteStep"
@@ -35,82 +46,146 @@
 
     </LinearLayout>
 
-    <!-- 단계별 챌린지 제목 -->
-    <EditText
-        android:id="@+id/etStepTitle"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_create_input"
-        android:hint="2차 챌린지 제목"
-        android:textColor="#75664D"
-        android:textColorHint="#A89B83"
-        android:textSize="14sp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:inputType="textCapSentences"
-        android:maxLines="1" />
-
-    <!-- 인증 장소 -->
+    <!-- 접힌 상태에서 표시하는 요약 정보 -->
     <TextView
+        android:id="@+id/tvStepSummary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="인증 장소"
-        android:textColor="#75664D"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-
-    <!-- 선택한 장소 표시 영역 -->
-    <LinearLayout
-        android:id="@+id/layoutStepLocation"
-        android:layout_width="match_parent"
-        android:layout_height="120dp"
         android:layout_marginTop="8dp"
-        android:background="@drawable/bg_create_location"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:padding="12dp">
-
-        <ImageView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/ic_location_pin"
-            android:contentDescription="@null" />
-
-        <TextView
-            android:id="@+id/tvStepLocation"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="아직 선택된 장소가 없어요"
-            android:textColor="#75664D"
-            android:textSize="13sp" />
-
-    </LinearLayout>
-
-    <!-- 지도에서 장소 선택 -->
-    <TextView
-        android:id="@+id/btnSelectStepLocation"
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_create_input"
-        android:gravity="center"
-        android:text="지도에서 장소 선택"
-        android:textColor="#287D46"
-        android:textSize="14sp"
-        android:textStyle="bold"
+        android:textColor="#75664D"
+        android:textSize="13sp"
+        android:visibility="gone"
         android:clickable="true"
         android:focusable="true" />
 
-    <TextView
+    <!-- 펼쳐진 상태에서 표시하는 상세 정보 -->
+    <LinearLayout
+        android:id="@+id/layoutStepContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="인증 가능 반경: 200m"
-        android:textColor="#89765A"
-        android:textSize="12sp" />
+        android:orientation="vertical">
+
+        <!-- 단계별 챌린지 제목 -->
+        <EditText
+            android:id="@+id/etStepTitle"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_create_input"
+            android:hint="2차 챌린지 제목"
+            android:textColor="#75664D"
+            android:textColorHint="#A89B83"
+            android:textSize="14sp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:inputType="textCapSentences"
+            android:maxLines="1" />
+
+        <!-- 인증 장소 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="인증 장소"
+            android:textColor="#75664D"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- 선택한 장소 표시 영역 -->
+        <LinearLayout
+            android:id="@+id/layoutStepLocation"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_create_location"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="12dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_location_pin"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/tvStepLocation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="아직 선택된 장소가 없어요"
+                android:textColor="#75664D"
+                android:textSize="13sp" />
+
+        </LinearLayout>
+
+        <!-- 지도에서 장소 선택 -->
+        <TextView
+            android:id="@+id/btnSelectStepLocation"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_create_input"
+            android:gravity="center"
+            android:text="지도에서 장소 선택"
+            android:textColor="#287D46"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <!-- 인증 반경 안내 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="인증 가능 반경: 200m"
+            android:textColor="#89765A"
+            android:textSize="12sp" />
+
+        <!-- 인증 장소 이름 수정 영역 -->
+        <LinearLayout
+            android:id="@+id/layoutStepLocationName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="인증 장소 이름"
+                android:textColor="#75664D"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etStepLocationName"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_create_input"
+                android:hint="인증 장소 이름을 입력해 주세요"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingHorizontal="12dp"
+                android:textColor="#75664D"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="장소 이름을 직접 수정할 수 있어요."
+                android:textColor="#85765C"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
 </LinearLayout>

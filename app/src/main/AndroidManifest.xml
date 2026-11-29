@@ -70,5 +70,8 @@
         <activity
             android:name=".ui.CreateChallengeActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.ChallengeLocationPickerActivity"
+            android:exported="false" />
     </application>
 </manifest>

@@ -28,6 +28,13 @@ import com.kakao.vectormap.label.LabelLayerOptions;
 import com.kakao.vectormap.label.LabelManager;
 import com.kakao.vectormap.label.LabelOptions;
 import com.kakao.vectormap.label.LabelStyle;
+import com.kakao.vectormap.shape.DotPoints;
+import com.kakao.vectormap.shape.Polygon;
+import com.kakao.vectormap.shape.PolygonOptions;
+import com.kakao.vectormap.shape.PolygonStyles;
+import com.kakao.vectormap.shape.PolygonStylesSet;
+import com.kakao.vectormap.shape.ShapeLayer;
+import com.kakao.vectormap.shape.ShapeLayerOptions;
 
 import java.util.HashMap;
 import java.util.List;
@@ -63,6 +70,9 @@ public class FootprintMapController {
     private LabelLayer myLocationLayer;
     private Label myLocationLabel;
     private Bitmap blueDotBitmap;
+    // 챌린지 인증 범위 표시용
+    private ShapeLayer challengeRadiusLayer;
+    private Polygon challengeRadiusPolygon;
 
     private final Map<String, Guestbook> guestbookByLabelId = new HashMap<>();
 
@@ -89,6 +99,8 @@ public class FootprintMapController {
         mapView.start(new MapLifeCycleCallback() {
             @Override
             public void onMapDestroy() {
+                challengeRadiusPolygon = null;
+                challengeRadiusLayer = null;
                 kakaoMap = null;
             }
 
@@ -245,6 +257,57 @@ public class FootprintMapController {
         double lng2 = lng1 + Math.atan2(Math.sin(bearing) * Math.sin(angular) * Math.cos(lat1),
                 Math.cos(angular) - Math.sin(lat1) * Math.sin(lat2));
         return LatLng.from(Math.toDegrees(lat2), Math.toDegrees(lng2));
+    }
+
+    // ───────────────────────── 챌린지 인증 범위 ─────────────────────────
+
+    /** 지정된 위치를 기준으로 인증 반경 표시 */
+    public void showChallengeRadius(
+            double latitude,
+            double longitude,
+            float radiusMeters) {
+
+        if (kakaoMap == null || radiusMeters <= 0) return;
+
+        // 챌린지 전용 도형 레이어 생성
+        if (challengeRadiusLayer == null) {
+            challengeRadiusLayer = kakaoMap.getShapeManager()
+                    .addLayer(
+                            ShapeLayerOptions.from("challenge_radius")
+                    );
+        }
+
+        if (challengeRadiusLayer == null) return;
+
+        // 기존 인증 범위 제거
+        clearChallengeRadius();
+
+        // 원의 중심 좌표
+        LatLng center = LatLng.from(latitude, longitude);
+
+        // 인증 범위 원 생성
+        PolygonOptions options = PolygonOptions
+                .from(DotPoints.fromCircle(center, radiusMeters))
+                .setStylesSet(
+                        PolygonStylesSet.from(
+                                PolygonStyles.from(
+                                        Color.parseColor("#40287D46"),
+                                        2,
+                                        Color.parseColor("#287D46")
+                                )
+                        )
+                );
+
+        challengeRadiusPolygon =
+                challengeRadiusLayer.addPolygon(options);
+    }
+
+    /** 기존 챌린지 인증 범위 제거 */
+    public void clearChallengeRadius() {
+        if (challengeRadiusPolygon != null) {
+            challengeRadiusPolygon.remove();
+            challengeRadiusPolygon = null;
+        }
     }
 
     // ───────────────────────── 내 위치(파란 점) ─────────────────────────
