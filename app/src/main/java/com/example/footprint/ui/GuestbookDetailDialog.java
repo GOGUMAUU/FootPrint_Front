@@ -46,6 +46,7 @@ public class GuestbookDetailDialog extends DialogFragment {
     private boolean liked;
     private long likeCount;
     private boolean busy;
+    private Call<?> authorCall;
 
     public static void open(FragmentManager fm, long id, @Nullable Double lat, @Nullable Double lng) {
         GuestbookDetailDialog f = new GuestbookDetailDialog();
@@ -96,11 +97,16 @@ public class GuestbookDetailDialog extends DialogFragment {
         binding.btnLike.setOnClickListener(v -> toggleLike());
         binding.btnDelete.setOnClickListener(v -> confirmDelete());
         binding.btnEdit.setOnClickListener(v -> openEdit());
-        load();
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (binding != null) load();
     }
 
     @Override
     public void onDestroyView() {
+        if (authorCall != null) authorCall.cancel();
         super.onDestroyView();
         binding = null;
     }
@@ -128,6 +134,14 @@ public class GuestbookDetailDialog extends DialogFragment {
     }
 
     private void bind(GuestbookDetail d) {
+        if (authorCall != null) authorCall.cancel();
+        com.example.footprint.util.ProfileImages.load(binding.authorAvatar, null);
+        if (d.userId != null) {
+            authorCall = new com.example.footprint.data.repository.ProfileRepository().load(d.userId, (user, error) -> {
+                if (binding != null && user != null) com.example.footprint.util.ProfileImages.load(binding.authorAvatar, user.profileImageUrl);
+            });
+            binding.authorAvatar.setOnClickListener(v -> startActivity(new android.content.Intent(requireContext(), UserProfileActivity.class).putExtra("userId", d.mine ? 0L : d.userId)));
+        }
         liked = d.liked;
         likeCount = d.likeCount;
         binding.progress.setVisibility(View.GONE);

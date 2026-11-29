@@ -27,7 +27,7 @@ public class UserSearchActivity extends AppCompatActivity {
         adapter = new UserRows(java.util.Collections.emptyList());
         binding.recyclerUsers.setAdapter(adapter);
         com.example.footprint.viewmodel.UserViewModel mine = new androidx.lifecycle.ViewModelProvider(this).get(com.example.footprint.viewmodel.UserViewModel.class);
-        mine.profile.observe(this, user -> binding.myCode.setText("내 친구 코드\n" + (user.friendCode == null ? "—" : user.friendCode)));
+        mine.profile.observe(this, user -> { binding.myCode.setText("내 친구 코드\n" + (user.friendCode == null ? "—" : user.friendCode)); com.example.footprint.util.ProfileImages.load(binding.myAvatar, user.profileImageUrl); });
         binding.copyCode.setOnClickListener(v -> { if (mine.profile.getValue() != null && mine.profile.getValue().friendCode != null) {
             ((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("친구 코드",mine.profile.getValue().friendCode));
             Toast.makeText(this,"친구 코드를 복사했습니다.",Toast.LENGTH_SHORT).show();
@@ -70,6 +70,7 @@ public class UserSearchActivity extends AppCompatActivity {
     @Override protected void onDestroy() { handler.removeCallbacksAndMessages(null); super.onDestroy(); }
     @Override protected void onResume() {
         super.onResume();
+        new androidx.lifecycle.ViewModelProvider(this).get(com.example.footprint.viewmodel.UserViewModel.class).load(0);
         for (java.util.Map.Entry<Long, com.example.footprint.viewmodel.UserViewModel> entry : relations.entrySet()) entry.getValue().load(entry.getKey());
     }
     private final class UserRows extends androidx.recyclerview.widget.RecyclerView.Adapter<UserRows.Holder> {
@@ -84,9 +85,10 @@ public class UserSearchActivity extends AppCompatActivity {
         @Override public void onBindViewHolder(Holder holder, int position) {
             UserSummary user = users.get(position);
             FriendCard card = (FriendCard)holder.itemView; card.name.setText(user.nickname); card.subtitle.setText(user.friendCode); card.actions.removeAllViews();
-            com.bumptech.glide.Glide.with(card).load(user.profileImageUrl).placeholder(com.example.footprint.R.drawable.ic_basic_profile).error(com.example.footprint.R.drawable.ic_basic_profile).into(card.avatar);
+
             com.example.footprint.viewmodel.UserViewModel relation = relations.get(user.userId);
             com.example.footprint.data.model.UserProfile profile = relation == null ? null : relation.profile.getValue();
+            com.example.footprint.util.ProfileImages.load(card.avatar, profile == null ? user.profileImageUrl : profile.profileImageUrl);
             String status = profile == null ? null : profile.outgoingFollowStatus;
             boolean following = "ACCEPTED".equals(status);
             boolean requested = "PENDING".equals(status);

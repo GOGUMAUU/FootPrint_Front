@@ -17,6 +17,7 @@
             android:paddingTop="24dp"
             android:paddingBottom="24dp">
             <TextView
+            android:fontFamily="@font/jua"
                 android:id="@+id/title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -34,6 +35,7 @@
                 app:civ_border_color="#78BB70"
                 android:contentDescription="@string/activity_profile_photo_content_description" />
             <TextView
+            android:fontFamily="@font/jua"
                 android:id="@+id/profileName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -43,6 +45,7 @@
                 android:textColor="#2F7D46"
                 tools:text="@string/activity_profile_profile_name_text" />
             <TextView
+            android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/copyCode"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
@@ -55,6 +58,7 @@
                 android:contentDescription="@string/activity_profile_copy_code_content_description"
                 tools:text="@string/activity_profile_copy_code_text" />
             <TextView
+            android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/details"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -68,6 +72,7 @@
                 android:layout_marginBottom="16dp"
                 android:orientation="horizontal">
                 <TextView
+            android:fontFamily="@font/jua"
                     android:id="@+id/guestbookCount"
                     android:layout_width="0dp"
                     android:layout_weight="1"
@@ -81,6 +86,7 @@
                     android:clickable="true"
                     android:focusable="true" />
                 <TextView
+            android:fontFamily="@font/jua"
                     android:id="@+id/followers"
                     android:layout_width="0dp"
                     android:layout_weight="1"
@@ -94,6 +100,7 @@
                     android:clickable="true"
                     android:focusable="true" />
                 <TextView
+            android:fontFamily="@font/jua"
                     android:id="@+id/following"
                     android:layout_width="0dp"
                     android:layout_weight="1"
@@ -115,6 +122,7 @@
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="8dp">
                 <androidx.appcompat.widget.SwitchCompat
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/privateAccount"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
@@ -123,6 +131,7 @@
                     android:textColor="#80684C"
                     app:buttonTint="#2F7D46" />
                 <TextView
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/seeMap"
                     style="@style/ProfileMenuRow"
                     android:text="@string/activity_profile_see_map_text"
@@ -132,6 +141,7 @@
                     android:layout_height="1dp"
                     android:background="#EAD9A8" />
                 <TextView
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/requests"
                     style="@style/ProfileMenuRow"
                     android:text="@string/activity_profile_requests_text"
@@ -141,6 +151,7 @@
                     android:layout_height="1dp"
                     android:background="#EAD9A8" />
                 <TextView
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/blocks"
                     style="@style/ProfileMenuRow"
                     android:text="@string/activity_profile_blocks_text"
@@ -157,12 +168,12 @@
                     android:text="지도 말풍선에 보일 글"
                     android:drawableStart="@drawable/ic_profile_pin" />
             </LinearLayout>
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/follow"
                 style="@style/ProfileAction"
                 android:text="@string/activity_challenge_btn_filter_following_text"
                 android:visibility="gone" />
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/block"
                 style="@style/ProfileSecondary"
                 android:text="@string/activity_profile_block_text"
@@ -173,17 +184,21 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:orientation="horizontal">
-                <com.google.android.material.button.MaterialButton
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/editProfile"
-                    style="@style/ProfileSecondary"
+                    style="@style/ProfileAction"
+                    android:background="@drawable/bg_fp_btn_green"
+                    android:textColor="#FFFFFF"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="4dp"
                     android:text="@string/activity_profile_edit_profile_text"
                     android:letterSpacing="0" />
-                <com.google.android.material.button.MaterialButton
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/settings"
-                    style="@style/ProfileSecondary"
+                    style="@style/ProfileAction"
+                    android:background="@drawable/bg_fp_btn_green"
+                    android:textColor="#FFFFFF"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_marginStart="4dp"
@@ -199,31 +214,34 @@
                 android:padding="16dp"
                 android:visibility="gone">
                 <EditText
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/nickname"
                     style="@style/AuthInput"
                     android:hint="@string/activity_auth_nickname_label_text"
                     android:inputType="textPersonName" />
-                <com.google.android.material.button.MaterialButton
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/chooseImage"
                     style="@style/ProfileSecondary"
                     android:text="@string/activity_profile_choose_image_text" />
-                <com.google.android.material.button.MaterialButton
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/deleteImage"
                     style="@style/ProfileSecondary"
                     android:text="@string/activity_profile_delete_image_text" />
-                <com.google.android.material.button.MaterialButton
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/save"
                     style="@style/ProfileAction"
                     android:text="@string/activity_profile_save_text" />
             </LinearLayout>
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/logout"
-                style="@style/ProfileSecondary"
+                style="@style/ProfileAction"
+                android:background="@drawable/bg_fp_btn_green"
                 android:layout_marginTop="12dp"
                 android:text="@string/activity_account_logout_text"
-                android:textColor="#B86952"
+                android:textColor="#FFFFFF"
                 android:letterSpacing="0" />
             <TextView
+            android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/error"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -231,7 +249,7 @@
                 android:textColor="#A65540"
                 android:accessibilityLiveRegion="polite"
                 android:visibility="gone" />
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/retry"
                 style="@style/ProfileSecondary"
                 android:text="@string/activity_profile_retry_text"
@@ -248,26 +266,31 @@
         android:background="@drawable/bg_profile_card"
         android:orientation="horizontal">
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/navMap"
             style="@style/ProfileNavItem"
             android:text="@string/activity_profile_nav_map_text"
             android:drawableTop="@drawable/ic_profile_pin" />
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/navMyMap"
             style="@style/ProfileNavItem"
             android:text="@string/my_map"
             android:drawableTop="@drawable/ic_profile_flag" />
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/navFriends"
             style="@style/ProfileNavItem"
             android:text="@string/activity_profile_nav_friends_text"
             android:drawableTop="@drawable/ic_profile_people" />
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/navChallenges"
             style="@style/ProfileNavItem"
             android:text="@string/activity_profile_nav_challenges_text"
             android:drawableTop="@drawable/ic_profile_star" />
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/navProfile"
             style="@style/ProfileNavItem"
             android:text="@string/activity_profile_nav_profile_text"
