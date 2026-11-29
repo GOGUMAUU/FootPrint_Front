@@ -3,6 +3,8 @@ package com.example.footprint.api;
 import com.example.footprint.data.model.ApiResponse;
 import com.example.footprint.data.model.Challenge;
 import com.example.footprint.data.model.ChallengeListResponse;
+import com.example.footprint.data.model.CreateChallengeRequest;
+import com.example.footprint.data.model.CreateChallengeResponse;
 import com.example.footprint.data.model.BadgeListResponse;
 import com.example.footprint.data.model.Guestbook;
 import com.example.footprint.data.model.GuestbookDetail;
@@ -142,7 +144,7 @@ public interface ApiService {
     @GET("api/challenges")
     Call<ChallengeListResponse> getChallenges();
 
-    // 필터링된 도전과제 목록 조회
+    // 필터링된 챌린지 목록 조회
     @GET("api/challenges")
     Call<ChallengeListResponse> getChallenges(
             @Query("category") String category,
@@ -161,6 +163,12 @@ public interface ApiService {
     @POST("api/challenges/{challengeId}/submissions")
     Call<Void> submitChallenge(@Path("challengeId") String challengeId,
                                @Body Map<String, Object> body);
+
+    // 챌린지 생성
+    @POST("api/challenges")
+    Call<CreateChallengeResponse> createChallenge(
+            @Body CreateChallengeRequest request
+    );
 
 
     // 현재 사용자가 획득한 배지 목록 조회

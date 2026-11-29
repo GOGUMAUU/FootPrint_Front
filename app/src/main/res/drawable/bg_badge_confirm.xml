@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 비활성화 상태 -->
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="#B4CBA1" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+
+    <!-- 활성화 상태 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#287D46" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+
+</selector>

@@ -33,7 +33,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="도전과제"
+            android:text="챌린지"
             android:textColor="#287D46"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -83,7 +83,7 @@
             android:layout_weight="1"
             android:layout_marginStart="10dp"
             android:background="@android:color/transparent"
-            android:hint="어떤 도전과제를 찾으세요?"
+            android:hint="어떤 챌린지를 찾으세요?"
             android:singleLine="true"
             android:inputType="text"
             android:textColor="#3D5037"
@@ -107,7 +107,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="도전과제 목록"
+            android:text="챌린지 목록"
             android:textColor="#397C4A"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -201,7 +201,7 @@
                     android:paddingEnd="16dp"
                     android:gravity="center"
                     android:background="@drawable/bg_filter_normal"
-                    android:text="내 도전과제"
+                    android:text="내 챌린지"
                     android:textColor="#444444"
                     android:textSize="13sp"
                     android:clickable="true"
@@ -241,7 +241,7 @@
 
     </LinearLayout>
 
-    <!-- 아래로 당겨서 새로고침 + 도전과제 목록 -->
+    <!-- 아래로 당겨서 새로고침 + 챌린지 목록 -->
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefreshLayout"
         android:layout_width="match_parent"
@@ -259,7 +259,7 @@
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <!-- 도전과제 만들기 버튼 -->
+    <!-- 챌린지 만들기 버튼 -->
     <Button
         android:id="@+id/btnCreateChallenge"
         android:layout_width="match_parent"
@@ -269,7 +269,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginBottom="16dp"
         android:backgroundTint="#287D46"
-        android:text="+ 내 도전과제 만들기"
+        android:text="+ 내 챌린지 만들기"
         android:textColor="#FFFFFF"
         android:textSize="15sp"
         android:textStyle="bold"

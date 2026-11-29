@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_badge_dialog"
+    android:padding="20dp">
+
+    <!-- 팝업 제목 및 닫기 버튼 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="보상 배지 선택"
+            android:textColor="#287D46"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnCloseBadgeDialog"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_badge_close"
+            android:gravity="center"
+            android:text="×"
+            android:textSize="24sp"
+            android:textColor="#89765A"
+            android:contentDescription="닫기"
+            android:clickable="true"
+            android:focusable="true" />
+
+    </LinearLayout>
+
+    <!-- 안내 문구 -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
+        android:text="챌린지에 어울리는 배지를 골라 주세요!"
+        android:textColor="#89765A"
+        android:textSize="13sp" />
+
+    <!-- 배지 목록 -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvBadgeList"
+        android:layout_width="match_parent"
+        android:layout_height="340dp"
+        android:clipToPadding="false"
+        android:paddingBottom="4dp"
+        android:overScrollMode="never" />
+
+    <!-- 배지 선택 완료 버튼 -->
+    <TextView
+        android:id="@+id/btnConfirmBadge"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_badge_confirm"
+        android:gravity="center"
+        android:text="배지를 선택해 주세요"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:enabled="false"
+        android:clickable="true"
+        android:focusable="true" />
+
+</LinearLayout>

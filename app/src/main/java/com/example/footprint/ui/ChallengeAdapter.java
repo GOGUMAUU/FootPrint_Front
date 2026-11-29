@@ -47,15 +47,15 @@ public class ChallengeAdapter
 
         Challenge challenge = challenges.get(position);
 
-        // 도전과제 제목 표시
+        // 챌린지 제목 표시
         holder.binding.tvChallengeTitle.setText(challenge.title);
 
-        // 현재 위치에서 도전과제까지의 거리 표시
+        // 현재 위치에서 챌린지까지의 거리 표시
         if (challenge.distanceMeters == Float.MAX_VALUE) {
 
             // GPS 위치를 확인하지 못한 경우
             holder.binding.tvChallengeDistance.setText("거리 확인 불가");
-            holder.binding.tvChallengeCompletedCount.setText("해당 도전과제를 " + challenge.completedCount + "명이 달성했어요!");
+            holder.binding.tvChallengeCompletedCount.setText("해당 챌린지를 " + challenge.completedCount + "명이 달성했어요!");
         } else if (challenge.distanceMeters < 1000) {
 
             // 1km 미만이면 m 단위
@@ -95,14 +95,14 @@ public class ChallengeAdapter
         });
 
 
-        // 도전과제 카드 클릭 시 상세 화면으로 이동
+        // 챌린지 카드 클릭 시 상세 화면으로 이동
         holder.binding.getRoot().setOnClickListener(v -> {
 
-            // 이미 완료한 도전과제는 상세 화면으로 이동하지 않음
+            // 이미 완료한 챌린지는 상세 화면으로 이동하지 않음
             if (challenge.isCompleted) {
                 Toast.makeText(
                         v.getContext(),
-                        "이미 완료한 도전과제입니다.",
+                        "이미 완료한 챌린지입니다.",
                         Toast.LENGTH_SHORT
                 ).show();
                 return;
@@ -114,7 +114,7 @@ public class ChallengeAdapter
             );
 
 
-            // 선택한 도전과제 정보 전달
+            // 선택한 챌린지 정보 전달
             intent.putExtra("challengeId", challenge.id);
             intent.putExtra("challengeTitle", challenge.title);
             intent.putExtra("challengeDescription", challenge.description);
