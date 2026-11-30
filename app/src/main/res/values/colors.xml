@@ -2,4 +2,28 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="fp_bg">#FFF6DC</color>
+    <color name="fp_card">#FFFDF4</color>
+    <color name="fp_border">#EAD9AE</color>
+    <color name="fp_green">#2F7A44</color>
+    <color name="fp_text">#5E4128</color>
+    <color name="fp_sub">#7A5A3A</color>
+    <color name="fp_hint">#B7A27A</color>
+    <color name="fp_sky">#8FD3F4</color>
+    <color name="fp_sky_text">#143F58</color>
+    <color name="fp_yellow">#FFD65C</color>
+    <color name="fp_yellow_text">#5A3E00</color>
+    <color name="fp_coral">#F29A82</color>
+    <color name="fp_coral_text">#4A2A1A</color>
+    <color name="fp_peach">#FFC9B5</color>
+    <color name="fp_peach_text">#6A2A16</color>
+    <color name="fp_green_box">#E6F5D6</color>
+    <color name="fp_green_box_border">#BFE3A8</color>
+    <color name="fp_orange_box">#FFE9C7</color>
+    <color name="fp_orange_text">#6B430E</color>
+    <color name="fp_blue_box">#DDF0FA</color>
+    <color name="fp_blue_text">#1F5F86</color>
+    <color name="fp_like_bg">#FFE9DF</color>
+    <color name="fp_like_text">#8A3A22</color>
+    <color name="fp_date_text">#7A4A0E</color>
 </resources>

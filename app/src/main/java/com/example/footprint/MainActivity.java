@@ -7,6 +7,7 @@ import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -69,12 +70,32 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
     private android.widget.Button profileButton;
 
     private com.example.footprint.data.model.MapFilterState filterState = new com.example.footprint.data.model.MapFilterState();
+    private boolean fabOpen;
 
+    private void setFabMenu(boolean open) {
+        fabOpen = open;
+        final View menu = findViewById(R.id.fabMenu);
+        findViewById(R.id.fabMain).animate().rotation(open ? 45f : 0f).setDuration(200).start();
+        if (open) {
+            menu.setAlpha(0f);
+            menu.setTranslationX(60f);
+            menu.setVisibility(View.VISIBLE);
+            menu.animate().alpha(1f).translationX(0f).setDuration(200).start();
+        } else {
+            menu.animate().alpha(0f).translationX(60f).setDuration(150)
+                    .withEndAction(() -> { if (!fabOpen) menu.setVisibility(View.GONE); }).start();
+        }
+    }
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        findViewById(R.id.fabMain).setOnClickListener(v -> setFabMenu(!fabOpen));
+        findViewById(R.id.fabChallenge).setOnClickListener(v -> {
+            setFabMenu(false);
+            findViewById(R.id.btnChallenges).performClick();
+        });
         fusedClient = LocationServices.getFusedLocationProviderClient(this);
 
         // ── 공통 지도 컴포넌트 ──
@@ -162,6 +183,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
             return insets;
         });
     }
+
 
     // ───────────────────────── 모드 ─────────────────────────
 
@@ -464,6 +486,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
     @Override
     protected void onResume() {
         super.onResume();
+        if (fabOpen) setFabMenu(false);
         map.resume();
         if (map.isReady()) startLocationUpdates();
         refreshFollowDot();
