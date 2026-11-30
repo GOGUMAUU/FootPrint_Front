@@ -18,9 +18,24 @@ public final class UserProfileActivity extends AppCompatActivity {
     private boolean saving;
     private final ActivityResultLauncher<PickVisualMediaRequest> picker = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> { if (uri != null) model.upload(getApplication().getContentResolver(), uri); });
+    private final ActivityResultLauncher<PickVisualMediaRequest> coverPicker = registerForActivityResult(
+            new ActivityResultContracts.PickVisualMedia(), uri -> { if (uri != null) model.uploadCover(this, uri); });
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         ActivityProfileBinding binding = ActivityProfileBinding.inflate(getLayoutInflater()); setContentView(binding.getRoot());
+        // 배경 사진이 상태바 뒤까지 꽉 차게 (edge-to-edge), 상태바 아이콘은 흰색
+        getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        new androidx.core.view.WindowInsetsControllerCompat(getWindow(), binding.getRoot()).setAppearanceLightStatusBars(false);
+        float dp = getResources().getDisplayMetrics().density;
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, 0, bars.right, bars.bottom);
+            android.view.ViewGroup.MarginLayoutParams chip = (android.view.ViewGroup.MarginLayoutParams) binding.coverEdit.getLayoutParams();
+            chip.topMargin = bars.top + (int) (8 * dp);
+            binding.coverEdit.setLayoutParams(chip);
+            return insets;
+        });
         model = new ViewModelProvider(this).get(UserViewModel.class);
         long id = getIntent().getLongExtra("userId", 0);
         boolean own = id == 0;
@@ -75,6 +90,21 @@ public final class UserProfileActivity extends AppCompatActivity {
         binding.chooseImage.setOnClickListener(v -> picker.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build()));
         binding.deleteImage.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(this).setMessage("프로필 사진을 삭제할까요?")
                 .setNegativeButton("취소", null).setPositiveButton("삭제", (d,w) -> model.deleteImage()).show());
+        binding.coverEdit.setVisibility(own ? View.VISIBLE : View.GONE);
+        if (own) {
+            View.OnClickListener coverMenu = v -> {
+                com.example.footprint.data.model.UserProfile user = model.profile.getValue();
+                boolean hasCover = user != null && user.coverImageUrl != null && !user.coverImageUrl.isEmpty();
+                Runnable pick = () -> coverPicker.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
+                if (!hasCover) { pick.run(); return; }
+                new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("프로필 배경")
+                        .setItems(new String[]{"배경 사진 변경", "기본 배경으로"}, (d, which) -> {
+                            if (which == 0) pick.run(); else model.deleteCover();
+                        }).show();
+            };
+            binding.coverEdit.setOnClickListener(coverMenu);
+            binding.cover.setOnClickListener(coverMenu);
+        }
         model.profile.observe(this, user -> {
             binding.follow.setText(user.blockedByMe ? "차단 해제" : "PENDING".equals(user.outgoingFollowStatus) ? "요청 중 · 취소" : "ACCEPTED".equals(user.outgoingFollowStatus) ? "팔로잉 · 취소" : "팔로우");
             binding.block.setText(user.blockedByMe ? "차단 해제" : "사용자 차단");
@@ -92,6 +122,7 @@ public final class UserProfileActivity extends AppCompatActivity {
             String image = user.profileImageUrl;
             if (image != null && image.startsWith("/")) image = okhttp3.HttpUrl.get(com.example.footprint.BuildConfig.API_BASE_URL).resolve(image).toString();
             com.example.footprint.util.ProfileImages.load(binding.photo, image);
+            com.example.footprint.util.ProfileImages.loadCover(binding.cover, user.coverImageUrl);
         });
         binding.seeMap.setOnClickListener(v -> {
             com.example.footprint.data.model.UserProfile user = model.profile.getValue();
@@ -123,7 +154,7 @@ public final class UserProfileActivity extends AppCompatActivity {
             }
         });
         model.busy.observe(this, busy -> {
-            for (View view : new View[]{binding.save,binding.chooseImage,binding.deleteImage,binding.retry,binding.follow,binding.block,binding.privateAccount,binding.logout}) view.setEnabled(!busy);
+            for (View view : new View[]{binding.save,binding.chooseImage,binding.deleteImage,binding.coverEdit,binding.retry,binding.follow,binding.block,binding.privateAccount,binding.logout}) view.setEnabled(!busy);
             if (!busy && saving) {
                 saving = false;
                 String err = model.error.getValue();

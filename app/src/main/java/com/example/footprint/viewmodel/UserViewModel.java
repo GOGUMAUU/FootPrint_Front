@@ -95,14 +95,44 @@ public final class UserViewModel extends ViewModel {
         if (ProfileRepository.mock()) repository.mockImage(null, result);
         else imageCall(com.example.footprint.api.ApiClient.create(com.example.footprint.api.UserApi.class).deleteImageResponse());
     }
-    private void imageCall(retrofit2.Call<com.google.gson.JsonObject> call) {
+    /** 배경(커버) 사진: 기기에서 1280px JPEG로 줄인 뒤 업로드 */
+    public void uploadCover(android.content.Context context, android.net.Uri uri) {
+        if (Boolean.TRUE.equals(busy.getValue())) return;
+        busy.setValue(true);
+        android.content.Context app = context.getApplicationContext();
+        worker.execute(() -> {
+            try {
+                java.io.File file = com.example.footprint.util.ImageCompressor.compress(app, uri);
+                handler.post(() -> {
+                    if (cleared) return;
+                    if (ProfileRepository.mock()) {
+                        try { app.getContentResolver().takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+                        catch (SecurityException ignored) {}
+                        repository.mockCover(uri.toString(), result);
+                        return;
+                    }
+                    okhttp3.MultipartBody.Part part = okhttp3.MultipartBody.Part.createFormData("file", "cover.jpg",
+                            okhttp3.RequestBody.create(okhttp3.MediaType.parse("image/jpeg"), file));
+                    imageCall(com.example.footprint.api.ApiClient.create(com.example.footprint.api.UserApi.class).uploadCover(part), "coverImageUrl", "배경");
+                });
+            } catch (Exception e) { handler.post(() -> { if (!cleared) result.complete(null, "배경 사진을 읽을 수 없어요. 다른 사진을 골라 주세요."); }); }
+        });
+    }
+    public void deleteCover() {
+        if (Boolean.TRUE.equals(busy.getValue())) return;
+        busy.setValue(true);
+        if (ProfileRepository.mock()) repository.mockCover(null, result);
+        else imageCall(com.example.footprint.api.ApiClient.create(com.example.footprint.api.UserApi.class).deleteCover(), "coverImageUrl", "배경");
+    }
+    private void imageCall(retrofit2.Call<com.google.gson.JsonObject> call) { imageCall(call, "profileImageUrl", "사진"); }
+    private void imageCall(retrofit2.Call<com.google.gson.JsonObject> call, String key, String label) {
         pending = call;
         call.enqueue(new retrofit2.Callback<com.google.gson.JsonObject>() {
             public void onResponse(retrofit2.Call<com.google.gson.JsonObject> c, retrofit2.Response<com.google.gson.JsonObject> r) {
-                if (!r.isSuccessful() || r.body() == null || !r.body().has("profileImageUrl")) { result.complete(null, "사진 변경 실패. 기존 사진을 유지합니다."); return; }
+                if (!r.isSuccessful() || r.body() == null || !r.body().has(key)) { result.complete(null, label + " 변경 실패. 기존 " + label + "을 유지합니다."); return; }
                 busy.setValue(false); load(0);
             }
-            public void onFailure(retrofit2.Call<com.google.gson.JsonObject> c, Throwable t) { if (!c.isCanceled()) result.complete(null, "사진 변경 실패. 다시 조회해 상태를 확인해 주세요."); }
+            public void onFailure(retrofit2.Call<com.google.gson.JsonObject> c, Throwable t) { if (!c.isCanceled()) result.complete(null, label + " 변경 실패. 다시 조회해 상태를 확인해 주세요."); }
         });
     }
     @Override protected void onCleared() { cleared = true; if (pending != null) pending.cancel(); worker.shutdownNow(); handler.removeCallbacksAndMessages(null); }
