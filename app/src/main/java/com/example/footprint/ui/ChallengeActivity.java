@@ -140,10 +140,18 @@ public class ChallengeActivity extends AppCompatActivity {
         // 현재 위치 확인 시작
         checkLocationPermission();
 
-        // 뒤로가기 버튼
+        // 뒤로가기 버튼 (탭 화면이 되면서 하단 탭으로 이동하므로 숨김)
         binding.btnHome.setOnClickListener(v -> {
             getOnBackPressedDispatcher().onBackPressed();
         });
+        binding.btnHome.setVisibility(android.view.View.GONE);
+
+        // 하단 탭
+        com.example.footprint.util.NavTabs.select(binding.navChallenges);
+        binding.navMap.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, com.example.footprint.MainActivity.class, "nearby"));
+        binding.navMyMap.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, com.example.footprint.MainActivity.class, "me"));
+        binding.navFriends.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, UserSearchActivity.class));
+        binding.navProfile.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, UserProfileActivity.class));
 
 
         // 내 배지 버튼 클릭 시 배지 화면으로 이동

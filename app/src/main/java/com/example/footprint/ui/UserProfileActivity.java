@@ -106,7 +106,7 @@ public final class UserProfileActivity extends AppCompatActivity {
         binding.navMyMap.setOnClickListener(v -> binding.seeMap.performClick());
         binding.navMap.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, com.example.footprint.MainActivity.class, "nearby"));
         binding.navFriends.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, UserSearchActivity.class));
-        binding.navChallenges.setOnClickListener(v -> LocationConsent.request(this, () -> startActivity(new android.content.Intent(this,ChallengeActivity.class))));
+        binding.navChallenges.setOnClickListener(v -> LocationConsent.request(this, () -> com.example.footprint.util.NavTabs.go(this, ChallengeActivity.class)));
         binding.navProfile.setSelected(true);
         binding.navProfile.setClickable(false);
         binding.navProfile.setTextColor(android.graphics.Color.parseColor("#2F7D46"));

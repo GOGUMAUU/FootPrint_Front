@@ -159,7 +159,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
                     }).show();
         });
          */
-        binding.btnChallenges.setOnClickListener(v -> com.example.footprint.ui.LocationConsent.request(this, () -> startActivity(new Intent(this, ChallengeActivity.class))));
+        binding.btnChallenges.setOnClickListener(v -> com.example.footprint.ui.LocationConsent.request(this, () -> com.example.footprint.util.NavTabs.go(this, ChallengeActivity.class)));
         binding.btnMyLocation.setOnClickListener(v -> goToMyLocation());
         binding.btnLetters.setOnClickListener(v -> com.example.footprint.ui.LetterBoxSheet.show(getSupportFragmentManager(),
                 currentLocation == null ? null : currentLocation.getLatitude(),
