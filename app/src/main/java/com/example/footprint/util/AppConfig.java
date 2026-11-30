@@ -9,8 +9,8 @@ public final class AppConfig {
     // Product assumptions: easy to change before backend contracts are frozen.
     // 서버 MapService.NEARBY_RADIUS_KM 과 같은 값이어야 함 (서버가 내 위치 기준 1km만 내려줌)
     public static final double NEARBY_MAX_RADIUS_METERS = 1000.0;
-    public static final double GUESTBOOK_UNLOCK_RADIUS_METERS = 100.0;
-    public static final double CREATE_ALLOWED_RADIUS_METERS = 150.0;
+    public static final double GUESTBOOK_UNLOCK_RADIUS_METERS = 150.0;
+    public static final double CREATE_ALLOWED_RADIUS_METERS = 100.0;
     public static final int SHORT_TEXT_MAX = 120;
 
     // 주변 모드 줌 범위 (15 ≈ 반경 1km 정도가 한 화면). 에뮬레이터에서 보고 조절

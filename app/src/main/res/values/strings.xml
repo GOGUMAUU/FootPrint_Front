@@ -93,7 +93,7 @@
     <string name="activity_profile_followers_text">0\n팔로워</string>
     <string name="activity_profile_following_text">0\n팔로잉</string>
     <string name="activity_profile_private_account_text">비공개 계정</string>
-    <string name="activity_profile_see_map_text">"내가 쓴 방명록     ›"</string>
+    <string name="activity_profile_see_map_text">"내 방명록     ›"</string>
     <string name="activity_profile_requests_text">"팔로우 요청     ›"</string>
     <string name="activity_profile_blocks_text">"차단 관리     ›"</string>
     <string name="activity_profile_block_text">차단</string>

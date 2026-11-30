@@ -1,7 +1,7 @@
 <resources>
     <style name="Theme.FootPrint.Startup" parent="Theme.FootPrint">
         <item name="android:windowSplashScreenBackground">#FFF6DE</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
         <item name="android:windowBackground">#FFF6DE</item>
     </style>
 </resources>
