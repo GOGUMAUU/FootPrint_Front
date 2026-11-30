@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 배경 사진 위: 맨 위는 어둡게, 아래로 갈수록 투명 (상태바 아이콘 가독성) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#8C000000" android:centerColor="#33000000" android:endColor="#00000000" />
+</shape>
