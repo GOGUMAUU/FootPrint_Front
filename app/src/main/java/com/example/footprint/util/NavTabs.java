@@ -10,7 +10,7 @@ import androidx.annotation.Nullable;
 
 /**
  * 하단 탭(지도·내 지도·친구·챌린지·마이페이지) 이동 공통 처리.
- * 새 화면을 쌓지 않고 이미 열린 탭 화면을 앞으로 가져오며, 전환 애니메이션 없이 탭을 바꾼 것처럼 보이게 한다.
+ * 새 화면을 쌓지 않고 이미 열린 탭 화면을 앞으로 가져오며, 짧은 페이드로 탭을 바꾼 것처럼 보이게 한다.
  */
 public final class NavTabs {
     private NavTabs() {}
@@ -29,7 +29,8 @@ public final class NavTabs {
             it.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         }
         from.startActivity(it);
-        from.overridePendingTransition(0, 0);
+        // 탭 이동은 옆으로 미끄러지지 않고 짧게 겹쳐 바뀌는 페이드 (다른 화면으로 '넘어가는' 느낌 대신 탭이 바뀌는 느낌)
+        from.overridePendingTransition(com.example.footprint.R.anim.tab_fade_in, com.example.footprint.R.anim.tab_fade_out);
     }
 
     /** 지금 있는 탭 표시 (연두 배경 + 초록 글자) */
