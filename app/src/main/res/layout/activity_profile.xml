@@ -213,6 +213,7 @@
                 android:id="@+id/editSection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
                 android:orientation="vertical"
                 android:background="@drawable/bg_profile_card"
                 android:padding="16dp"
@@ -226,15 +227,18 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/chooseImage"
                     style="@style/ProfileSecondary"
-                    android:text="@string/activity_profile_choose_image_text" />
+                    android:text="@string/activity_profile_choose_image_text" 
+                    android:layout_marginTop="12dp" />
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/deleteImage"
                     style="@style/ProfileSecondary"
-                    android:text="@string/activity_profile_delete_image_text" />
+                    android:text="@string/activity_profile_delete_image_text" 
+                    android:layout_marginTop="8dp" />
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/save"
                     style="@style/ProfileAction"
-                    android:text="@string/activity_profile_save_text" />
+                    android:text="@string/activity_profile_save_text" 
+                    android:layout_marginTop="8dp" />
             </LinearLayout>
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/logout"
