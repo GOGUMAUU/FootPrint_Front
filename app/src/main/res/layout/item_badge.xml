@@ -20,9 +20,7 @@
             android:id="@+id/ivBadgeIcon"
             android:layout_width="96dp"
             android:layout_height="96dp"
-            android:background="@drawable/bg_ch_badge_ring"
             android:contentDescription="@string/item_badge_iv_badge_icon_content_description"
-            android:padding="14dp"
             android:scaleType="fitCenter" />
 
         <!-- 배지 이름 (챌린지 제목) -->
