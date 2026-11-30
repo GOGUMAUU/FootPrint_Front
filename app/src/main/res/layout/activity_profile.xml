@@ -3,8 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#FFF6DE"
-    android:fitsSystemWindows="true">
+    android:background="#FFF6DE">
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -15,25 +14,64 @@
             android:orientation="vertical"
             android:paddingHorizontal="24dp"
             android:paddingTop="24dp"
-            android:paddingBottom="24dp">
+            android:paddingBottom="24dp"
+            android:clipToPadding="false"
+            android:clipChildren="false">
+            <!-- 노션식 커버: 배경 사진 위로 프로필 원이 절반 걸치게 -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="-24dp"
+                android:layout_marginEnd="-24dp"
+                android:layout_marginTop="-24dp">
+                <ImageView
+                    android:id="@+id/cover"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/bg_fp_cover_default"
+                    android:contentDescription="프로필 배경 사진" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="120dp"
+                    android:layout_gravity="top"
+                    android:background="@drawable/bg_fp_cover_scrim" />
+                <TextView
+                    android:id="@+id/coverEdit"
+                    android:fontFamily="@font/jua"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_fp_cover_chip"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="🖼 배경 변경"
+                    android:textColor="#5E4128"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/photo"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:layout_marginTop="140dp"
+                    android:layout_gravity="center_horizontal"
+                    android:src="@drawable/ic_basic_profile"
+                    app:civ_border_width="4dp"
+                    app:civ_border_color="#FFF6DE"
+                    app:civ_circle_background_color="#FFFDF4"
+                    android:contentDescription="@string/activity_profile_photo_content_description" />
+            </FrameLayout>
             <TextView
             android:fontFamily="@font/jua"
                 android:id="@+id/title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:textColor="#80684C"
                 android:textSize="13sp" />
-            <de.hdodenhof.circleimageview.CircleImageView
-                android:id="@+id/photo"
-                android:layout_width="120dp"
-                android:layout_height="120dp"
-                android:layout_marginTop="16dp"
-                android:layout_gravity="center_horizontal"
-                android:src="@drawable/ic_basic_profile"
-                app:civ_border_width="3dp"
-                app:civ_border_color="#78BB70"
-                android:contentDescription="@string/activity_profile_photo_content_description" />
             <TextView
             android:fontFamily="@font/jua"
                 android:id="@+id/profileName"
