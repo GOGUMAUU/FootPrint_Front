@@ -9,6 +9,8 @@ public final class UserProfile extends UserSummary {
     public boolean isPrivate, isSelf, blockedByMe;
     public int followerCount, followingCount, guestbookCount;
     public String outgoingFollowStatus, incomingFollowStatus;
+    /** 프로필 배경(커버) 사진 경로 */
+    public String coverImageUrl;
 
     public static UserProfile fromApi(JsonObject json) {
         UserProfile profile = new Gson().fromJson(json, UserProfile.class);

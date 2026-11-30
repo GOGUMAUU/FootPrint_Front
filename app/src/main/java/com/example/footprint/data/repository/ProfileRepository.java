@@ -34,6 +34,7 @@ public final class ProfileRepository {
         return enqueue(ApiClient.create(UserApi.class).update(body), result);
     }
     public void mockImage(String uri, Result result) { UserProfile me = me(); me.profileImageUrl = uri; result.complete(copy(me), null); }
+    public void mockCover(String uri, Result result) { UserProfile me = me(); me.coverImageUrl = uri; result.complete(copy(me), null); }
     private static UserProfile copy(UserProfile user) {
         Gson gson = new Gson(); UserProfile copy = gson.fromJson(gson.toJson(user), UserProfile.class);
         if (copy.userId == 0) { copy.followerCount = MockRelations.list("followers").size(); copy.followingCount = MockRelations.list("following").size(); }

@@ -16,4 +16,7 @@ public interface UserApi {
     Call<JsonObject> uploadImage(@Part MultipartBody.Part image);
     @DELETE("api/users/me/profile-image") Call<Void> deleteImage();
     @DELETE("api/users/me/profile-image") Call<JsonObject> deleteImageResponse();
+    @Multipart @POST("api/users/me/cover-image")
+    Call<JsonObject> uploadCover(@Part MultipartBody.Part image);
+    @DELETE("api/users/me/cover-image") Call<JsonObject> deleteCover();
 }
