@@ -251,7 +251,11 @@ public class CreateGuestbookActivity extends AppCompatActivity {
         if (!dir.exists()) dir.mkdirs();
         File file = new File(dir, "cam_" + System.currentTimeMillis() + ".jpg");
         cameraUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
-        takePhoto.launch(cameraUri);
+        try {
+            takePhoto.launch(cameraUri);
+        } catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(this, "카메라 앱을 찾을 수 없어요. 갤러리에서 골라 주세요.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void renderPhotos() {

@@ -50,6 +50,8 @@ public class GuestbookDetailDialog extends DialogFragment {
     private GuestbookDetail current;
 
     public static void open(FragmentManager fm, long id, @Nullable Double lat, @Nullable Double lng) {
+        // 마커를 빠르게 두 번 누르거나 화면이 백그라운드로 가는 순간 눌렀을 때 생기는 중복/크래시 방지
+        if (fm.isStateSaved() || fm.findFragmentByTag("guestbook_detail") != null) return;
         GuestbookDetailDialog f = new GuestbookDetailDialog();
         Bundle b = new Bundle();
         b.putLong(ARG_ID, id);
