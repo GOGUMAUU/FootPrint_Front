@@ -26,9 +26,7 @@
                 android:id="@+id/ivChallengeBadge"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
-                android:background="@drawable/bg_fp_avatar"
                 android:importantForAccessibility="no"
-                android:padding="9dp"
                 android:scaleType="fitCenter" />
 
             <LinearLayout

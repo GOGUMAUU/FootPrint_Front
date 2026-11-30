@@ -77,22 +77,14 @@
                     android:visibility="invisible">
 
                     <!-- 보상 배지 -->
-                    <FrameLayout
+                    <ImageView
+                        android:id="@+id/ivBadge"
                         android:layout_width="96dp"
                         android:layout_height="96dp"
                         android:layout_gravity="center_horizontal"
                         android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_create_badge_circle">
-
-                        <ImageView
-                            android:id="@+id/ivBadge"
-                            android:layout_width="72dp"
-                            android:layout_height="72dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="보상 배지"
-                            android:scaleType="fitCenter" />
-
-                    </FrameLayout>
+                        android:contentDescription="보상 배지"
+                        android:scaleType="fitCenter" />
 
                     <TextView
                         android:id="@+id/tvChallengeCategory"

@@ -283,10 +283,22 @@ public class CreateChallengeActivity extends AppCompatActivity {
         binding.spinnerRegion.setAdapter(adapter);
     }
 
-    // 배지 24종 데이터 생성
+    // 배지 28종 데이터 생성
     private List<BadgeItem> getBadgeList() {
 
         List<BadgeItem> badges = new ArrayList<>();
+
+        badges.add(new BadgeItem("mascot1", "새싹이-반짝",
+                R.drawable.badge_mascot1));
+
+        badges.add(new BadgeItem("mascot2", "새싹이-쿨",
+                R.drawable.badge_mascot2));
+
+        badges.add(new BadgeItem("mascot3", "새싹이-사랑",
+                R.drawable.badge_mascot3));
+
+        badges.add(new BadgeItem("mascot4", "새싹이-잠",
+                R.drawable.badge_mascot4));
 
         badges.add(new BadgeItem("mountain", "산",
                 R.drawable.badge_mountain));

@@ -37,6 +37,10 @@ public final class BadgeImages {
         BADGES.put("shopping", R.drawable.badge_shopping);
         BADGES.put("gift", R.drawable.badge_gift);
         BADGES.put("trophy", R.drawable.badge_trophy);
+        BADGES.put("mascot1", R.drawable.badge_mascot1);
+        BADGES.put("mascot2", R.drawable.badge_mascot2);
+        BADGES.put("mascot3", R.drawable.badge_mascot3);
+        BADGES.put("mascot4", R.drawable.badge_mascot4);
     }
 
     private BadgeImages() {
