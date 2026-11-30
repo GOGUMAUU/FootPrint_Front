@@ -350,7 +350,9 @@ public class ChallengeActivity extends AppCompatActivity {
                             allChallenges.clear();
 
                             for (ChallengeListResponse.ChallengeItem item
-                                    : response.body().challenges) {
+                                    : (response.body().challenges == null
+                                        ? java.util.Collections.<ChallengeListResponse.ChallengeItem>emptyList()
+                                        : response.body().challenges)) {
 
                                 Challenge challenge = new Challenge();
 

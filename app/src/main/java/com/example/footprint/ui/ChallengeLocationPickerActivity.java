@@ -167,8 +167,8 @@ public class ChallengeLocationPickerActivity
                 if (response.body() != null) {
                     Log.d("PlaceSearch", "success: " + response.body().isSuccess());
                     Log.d("PlaceSearch", "message: " + response.body().getMessage());
+                    Log.d("PlaceSearch", "data: " + response.body().getData());
                 }
-                Log.d("PlaceSearch", "data: " + response.body().getData());
 
                 if (response.errorBody() != null) {
                     try {
