@@ -46,6 +46,8 @@ public class GuestbookDetailDialog extends DialogFragment {
     private boolean liked;
     private long likeCount;
     private boolean busy;
+    private Call<?> authorCall;
+    private GuestbookDetail current;
 
     public static void open(FragmentManager fm, long id, @Nullable Double lat, @Nullable Double lng) {
         GuestbookDetailDialog f = new GuestbookDetailDialog();
@@ -96,11 +98,17 @@ public class GuestbookDetailDialog extends DialogFragment {
         binding.btnLike.setOnClickListener(v -> toggleLike());
         binding.btnDelete.setOnClickListener(v -> confirmDelete());
         binding.btnEdit.setOnClickListener(v -> openEdit());
-        load();
+        binding.tvChipPlace.setOnClickListener(v -> showPlacePopup(v));
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (binding != null) load();
     }
 
     @Override
     public void onDestroyView() {
+        if (authorCall != null) authorCall.cancel();
         super.onDestroyView();
         binding = null;
     }
@@ -128,6 +136,15 @@ public class GuestbookDetailDialog extends DialogFragment {
     }
 
     private void bind(GuestbookDetail d) {
+        current = d;
+        if (authorCall != null) authorCall.cancel();
+        com.example.footprint.util.ProfileImages.load(binding.authorAvatar, null);
+        if (d.userId != null) {
+            authorCall = new com.example.footprint.data.repository.ProfileRepository().load(d.userId, (user, error) -> {
+                if (binding != null && user != null) com.example.footprint.util.ProfileImages.load(binding.authorAvatar, user.profileImageUrl);
+            });
+            binding.authorAvatar.setOnClickListener(v -> startActivity(new android.content.Intent(requireContext(), UserProfileActivity.class).putExtra("userId", d.mine ? 0L : d.userId)));
+        }
         liked = d.liked;
         likeCount = d.likeCount;
         binding.progress.setVisibility(View.GONE);
@@ -146,6 +163,51 @@ public class GuestbookDetailDialog extends DialogFragment {
         renderLike();
         renderFootprint(d);
         if (d.letter) styleAsLetter(d);
+    }
+
+    /** 장소 칩을 누르면 뜨는 ▲ 말풍선: 범위 안이면 '이 장소에 쓰기', 밖이면 안내 문구 */
+    private void showPlacePopup(View anchor) {
+        if (current == null) return;
+        View pv = LayoutInflater.from(requireContext()).inflate(R.layout.popup_place_write, null);
+        android.widget.TextView tvPlace = pv.findViewById(R.id.tvPopPlace);
+        android.widget.TextView tvDist = pv.findViewById(R.id.tvPopDist);
+        android.widget.TextView tvLimit = pv.findViewById(R.id.tvPopLimit);
+        View btnWrite = pv.findViewById(R.id.btnPopWrite);
+        tvPlace.setText(current.locationName);
+
+        final int max = (int) com.example.footprint.util.AppConfig.CREATE_ALLOWED_RADIUS_METERS;
+        final android.widget.PopupWindow pw = new android.widget.PopupWindow(pv,
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        pw.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        pw.setElevation(8f * getResources().getDisplayMetrics().density);
+
+        if (lat == null || lng == null) {
+            tvDist.setText("내 위치를 확인하지 못했어요");
+            btnWrite.setVisibility(View.GONE);
+            tvLimit.setText("위치를 확인할 수 없어서 지금은 쓸 수 없어요");
+            tvLimit.setVisibility(View.VISIBLE);
+        } else {
+            float[] r = new float[1];
+            android.location.Location.distanceBetween(lat, lng, current.latitude, current.longitude, r);
+            int meters = (int) r[0];
+            tvDist.setText("내 위치에서 " + meters + "m");
+            if (meters > max) {
+                btnWrite.setVisibility(View.GONE);
+                tvLimit.setText(max + "m 안에서만 쓸 수 있어요 (지금 " + meters + "m)");
+                tvLimit.setVisibility(View.VISIBLE);
+            } else {
+                btnWrite.setOnClickListener(x -> {
+                    pw.dismiss();
+                    android.content.Intent it = new android.content.Intent(requireContext(), CreateGuestbookActivity.class);
+                    it.putExtra(CreateGuestbookActivity.EXTRA_PLACE_LAT, current.latitude);
+                    it.putExtra(CreateGuestbookActivity.EXTRA_PLACE_LNG, current.longitude);
+                    it.putExtra(CreateGuestbookActivity.EXTRA_PLACE_NAME, current.locationName);
+                    startActivity(it);
+                    dismissAllowingStateLoss();
+                });
+            }
+        }
+        pw.showAsDropDown(anchor, 0, 0);
     }
 
     /** 👣 다녀간 발자국 (편지는 표시 안 함) */
@@ -191,13 +253,25 @@ public class GuestbookDetailDialog extends DialogFragment {
         if (urls == null || urls.isEmpty()) return;
         float d = getResources().getDisplayMetrics().density;
         int cardWidth = (int) (getResources().getDisplayMetrics().widthPixels * WIDTH_RATIO);
-        int w = (int) (206 * d);
+        int inner = cardWidth - (int) (42 * d);
+        int w = Math.min(inner, (int) (230 * d));
         int h = w;
+        int gap = (int) (8 * d);
+        int side = Math.max(0, (inner - w) / 2);
+        binding.photoContainer.setPadding(side, 0, side, 0);
+        final int page = w + gap;
+        final android.widget.HorizontalScrollView hsv = (android.widget.HorizontalScrollView) binding.photoContainer.getParent();
+        hsv.setOnTouchListener((v, ev) -> {
+            if (ev.getAction() == android.view.MotionEvent.ACTION_UP || ev.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                hsv.postDelayed(() -> hsv.smoothScrollTo(Math.round(hsv.getScrollX() / (float) page) * page, 0), 120);
+            }
+            return false;
+        });
         int radius = (int) (21 * d);
         for (String path : urls) {
             ImageView img = new ImageView(requireContext());
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h);
-            lp.setMarginEnd((int) (8 * d));
+            lp.setMarginEnd(gap);
             img.setLayoutParams(lp);
             img.setBackgroundResource(R.drawable.bg_fp_photo_frame);
             int pad = (int) (3 * d);

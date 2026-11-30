@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 비활성화 상태 -->
+    <item android:state_enabled="false" android:drawable="@drawable/bg_ch_btn_green_disabled" />
+
+    <!-- 활성화 상태 -->
+    <item android:drawable="@drawable/bg_fp_btn_green" />
+
+</selector>

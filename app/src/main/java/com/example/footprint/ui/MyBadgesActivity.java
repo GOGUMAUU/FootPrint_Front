@@ -91,6 +91,16 @@ public class MyBadgesActivity extends AppCompatActivity {
                                     badge.iconUrl = item.badgeImageUrl;
                                     badge.earnedAt = item.earnedAt;
 
+                                    // 같은 챌린지를 달성한 친구
+                                    if (item.friends != null) {
+                                        for (BadgeListResponse.Friend friend
+                                                : item.friends) {
+                                            if (friend.nickname != null) {
+                                                badge.friendNames.add(friend.nickname);
+                                            }
+                                        }
+                                    }
+
                                     earnedBadges.add(badge);
                                 }
                             }
@@ -139,7 +149,7 @@ public class MyBadgesActivity extends AppCompatActivity {
 
         // 획득한 배지 개수
         binding.tvBadgeCount.setText(
-                String.valueOf(earnedBadges.size())
+                "배지 " + earnedBadges.size() + "개"
         );
 
         if (earnedBadges.isEmpty()) {

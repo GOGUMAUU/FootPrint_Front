@@ -15,6 +15,7 @@ import com.example.footprint.viewmodel.UserViewModel;
 public final class UserProfileActivity extends AppCompatActivity {
     private UserViewModel model;
     private boolean renderingProfile;
+    private boolean saving;
     private final ActivityResultLauncher<PickVisualMediaRequest> picker = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> { if (uri != null) model.upload(getApplication().getContentResolver(), uri); });
     @Override protected void onCreate(Bundle state) {
@@ -48,8 +49,10 @@ public final class UserProfileActivity extends AppCompatActivity {
         binding.follow.setOnClickListener(v -> {
             com.example.footprint.data.model.UserProfile user = model.profile.getValue(); if (user == null) return;
             String action = user.blockedByMe ? "unblock" : "NONE".equals(user.outgoingFollowStatus) ? "follow" : "unfollow";
-            new androidx.appcompat.app.AlertDialog.Builder(this).setMessage("관계를 변경할까요?").setNegativeButton("취소", null)
-                    .setPositiveButton("확인", (d,w) -> model.relationship(action, id)).show();
+            FollowActionDialog.show(this, user.blockedByMe ? "차단을 해제할까요?"
+                    : "NONE".equals(user.outgoingFollowStatus) ? "팔로우할까요?"
+                    : "PENDING".equals(user.outgoingFollowStatus) ? "팔로우 요청을 취소할까요?"
+                    : "언팔로우할까요?", () -> model.relationship(action, id));
         });
         binding.block.setOnClickListener(v -> {
             com.example.footprint.data.model.UserProfile user = model.profile.getValue(); if (user == null) return;
@@ -64,7 +67,10 @@ public final class UserProfileActivity extends AppCompatActivity {
             ((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("친구 코드", model.profile.getValue().friendCode));
             android.widget.Toast.makeText(this,"친구 코드를 복사했습니다.",android.widget.Toast.LENGTH_SHORT).show();
         });
-        binding.save.setOnClickListener(v -> model.save(binding.nickname.getText().toString(), binding.privateAccount.isChecked()));
+        binding.save.setOnClickListener(v -> {
+            saving = true;
+            model.save(binding.nickname.getText().toString(), binding.privateAccount.isChecked());
+        });
         binding.retry.setOnClickListener(v -> model.load(id));
         binding.chooseImage.setOnClickListener(v -> picker.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build()));
         binding.deleteImage.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(this).setMessage("프로필 사진을 삭제할까요?")
@@ -80,12 +86,12 @@ public final class UserProfileActivity extends AppCompatActivity {
             binding.guestbookCount.setText(user.guestbookCount + "\n방명록");
             binding.followers.setText(user.followerCount + "\n팔로워");
             binding.following.setText(user.followingCount + "\n팔로잉");
-            binding.seeMap.setText(own ? "내가 쓴 방명록     ›" : "작성한 방명록     ›");
+            binding.seeMap.setText(own ? "내 방명록     ›" : "작성한 방명록     ›");
             binding.details.setVisibility(!own && user.isPrivate ? View.VISIBLE : View.GONE);
             binding.details.setText("비공개 계정");
             String image = user.profileImageUrl;
             if (image != null && image.startsWith("/")) image = okhttp3.HttpUrl.get(com.example.footprint.BuildConfig.API_BASE_URL).resolve(image).toString();
-            Glide.with(this).load(image).placeholder(com.example.footprint.R.drawable.ic_basic_profile).error(com.example.footprint.R.drawable.ic_basic_profile).into(binding.photo);
+            com.example.footprint.util.ProfileImages.load(binding.photo, image);
         });
         binding.seeMap.setOnClickListener(v -> {
             com.example.footprint.data.model.UserProfile user = model.profile.getValue();
@@ -116,7 +122,18 @@ public final class UserProfileActivity extends AppCompatActivity {
                 renderingProfile = true; binding.privateAccount.setChecked(model.profile.getValue().isPrivate); renderingProfile = false;
             }
         });
-        model.busy.observe(this, busy -> { for (View view : new View[]{binding.save,binding.chooseImage,binding.deleteImage,binding.retry,binding.follow,binding.block,binding.privateAccount,binding.logout}) view.setEnabled(!busy); });
+        model.busy.observe(this, busy -> {
+            for (View view : new View[]{binding.save,binding.chooseImage,binding.deleteImage,binding.retry,binding.follow,binding.block,binding.privateAccount,binding.logout}) view.setEnabled(!busy);
+            if (!busy && saving) {
+                saving = false;
+                String err = model.error.getValue();
+                if (err == null || err.isEmpty()) {
+                    binding.editSection.setVisibility(View.GONE);
+                    model.load(getIntent().getLongExtra("userId", 0));
+                    com.example.footprint.util.CuteToast.show(this, "프로필 저장 완료!");
+                }
+            }
+        });
         if (model.profile.getValue() == null) model.load(id);
     }
     @Override protected void onResume() { super.onResume(); if (model != null) model.load(getIntent().getLongExtra("userId",0)); }

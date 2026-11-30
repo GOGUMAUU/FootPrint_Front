@@ -14,4 +14,7 @@ public class Badge {
     // 배지 획득 날짜
     public String earnedAt;
 
+    // 같은 챌린지를 달성한 친구 닉네임
+    public java.util.List<String> friendNames = new java.util.ArrayList<>();
+
 }

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FFF6DF"
+    android:fitsSystemWindows="true">
+
+    <!-- 상단 헤더 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_fp_back"
+            android:contentDescription="뒤로가기"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_fp_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:text="인증 장소 선택"
+            android:textColor="#2F7A44"
+            android:textSize="24sp"
+            android:fontFamily="@font/jua" />
+
+        <Space
+            android:layout_width="40dp"
+            android:layout_height="40dp" />
+
+    </LinearLayout>
+
+    <!-- 장소 검색 영역 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="12dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_create_input">
+
+        <EditText
+
+            android:fontFamily="@font/gowun_dodum"
+            android:id="@+id/etPlaceSearch"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:paddingStart="14dp"
+            android:paddingEnd="8dp"
+            android:hint="장소 또는 주소 검색"
+            android:textColor="#75664D"
+            android:textColorHint="#A89B83"
+            android:textSize="14sp"
+            android:inputType="text"
+            android:imeOptions="actionSearch"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/btnSearchPlace"
+            android:layout_width="60dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="검색"
+            android:textColor="#287D46"
+            android:fontFamily="@font/jua"
+            android:clickable="true"
+            android:focusable="true" />
+
+    </LinearLayout>
+    <!-- 장소 검색 결과 목록 -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvPlaceSearchResults"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_create_input"
+        android:padding="4dp"
+        android:clipToPadding="false"
+        android:visibility="gone" />
+    <!-- 지도 영역 -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp">
+
+        <com.kakao.vectormap.MapView
+            android:id="@+id/challengeMapView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- 지도 중앙 고정 핀 -->
+        <ImageView
+            android:id="@+id/ivCenterPin"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center"
+            android:translationY="-20dp"
+            android:src="@drawable/ic_location_pin"
+            android:clickable="false"
+            android:focusable="false"
+            android:contentDescription="@null" />
+
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:text="지도를 움직여 인증 장소를 선택해 주세요."
+        android:textColor="#89765A"
+        android:textSize="12sp" />
+
+    <!-- 선택된 장소 정보 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_create_input"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="선택한 인증 장소"
+            android:textColor="#89765A"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvSelectedPlaceName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="장소를 선택해 주세요"
+            android:textColor="#287D46"
+            android:textSize="18sp"
+            android:fontFamily="@font/jua" />
+
+        <TextView
+            android:id="@+id/tvSelectedPlaceAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="#75664D"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="인증 가능 반경: 200m"
+            android:textColor="#89765A"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+    <!-- 장소 선택 완료 버튼 -->
+    <TextView
+        android:id="@+id/btnConfirmLocation"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_create_submit"
+        android:paddingBottom="5dp"
+        android:gravity="center"
+        android:text="이 장소 선택하기"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:fontFamily="@font/jua"
+        android:enabled="false"
+        android:alpha="0.5"
+        android:clickable="true"
+        android:focusable="true" />
+
+</LinearLayout>

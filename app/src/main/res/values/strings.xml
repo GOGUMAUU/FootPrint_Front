@@ -4,7 +4,7 @@
     <string name="following">팔로잉</string>
     <string name="my_map">내 지도</string>
     <string name="search_users">사용자 찾기</string>
-    <string name="challenges">도전과제</string>
+    <string name="challenges">챌린지</string>
     <string name="activity_account_back_content_description">뒤로 가기</string>
     <string name="account_settings_title">계정 설정</string>
     <string name="change_password">비밀번호 변경</string>
@@ -35,21 +35,21 @@
     <string name="activity_auth_marketing_text">선택: 마케팅 수신 동의</string>
     <string name="activity_auth_submit_text">가입하기</string>
     <string name="activity_auth_switch_mode_text">처음이에요! 회원가입</string>
-    <string name="achievable_challenges_title">달성 가능한 도전과제</string>
+    <string name="achievable_challenges_title">달성 가능한 챌린지</string>
     <string name="activity_challenge_btn_my_badges_text">내 배지</string>
     <string name="activity_challenge_btn_home_content_description">홈으로 돌아가기</string>
     <string name="activity_challenge_tv_current_location_text">현재 위치 확인 중...</string>
-    <string name="challenge_list_title">도전과제 목록</string>
+    <string name="challenge_list_title">챌린지 목록</string>
     <string name="activity_challenge_btn_filter_all_text">전체</string>
     <string name="activity_challenge_btn_filter_default_text">기본</string>
-    <string name="activity_challenge_btn_filter_mine_text">내 도전과제</string>
+    <string name="activity_challenge_btn_filter_mine_text">내 챌린지</string>
     <string name="activity_challenge_btn_filter_following_text">팔로우</string>
     <string name="activity_challenge_detail_btn_back_content_description">뒤로가기</string>
-    <string name="challenge_detail_title">도전과제 상세</string>
-    <string name="activity_challenge_detail_tv_challenge_category_text">기본 도전과제 · 서울</string>
+    <string name="challenge_detail_title">챌린지 상세</string>
+    <string name="activity_challenge_detail_tv_challenge_category_text">기본 챌린지 · 서울</string>
     <string name="activity_challenge_detail_tv_challenge_title_text">지역 명소 방문하기</string>
     <string name="activity_challenge_detail_tv_challenge_description_text">지정된 장소를 방문하고 인증 사진과 여행 기록을 남겨보세요.</string>
-    <string name="challenge_progress_title">도전과제 성취도</string>
+    <string name="challenge_progress_title">챌린지 성취도</string>
     <string name="activity_challenge_detail_tv_detail_progress_text" formatted="false">0%</string>
     <string name="challenge_location_verification_title">위치 인증</string>
     <string name="activity_challenge_detail_tv_location_status_text">아직 위치 인증을 완료하지 않았습니다.</string>
@@ -57,11 +57,11 @@
     <string name="challenge_photo_upload_title">기록할 사진 업로드</string>
     <string name="activity_challenge_detail_iv_challenge_photo_content_description">선택한 인증 사진 미리보기</string>
     <string name="activity_challenge_detail_btn_select_photo_text">사진 추가하기</string>
-    <string name="challenge_record_title">도전과제 달성 기록</string>
-    <string name="activity_challenge_detail_et_challenge_memo_hint">도전과제에 대한 기록을 남겨주세요.</string>
+    <string name="challenge_record_title">챌린지 달성 기록</string>
+    <string name="activity_challenge_detail_et_challenge_memo_hint">챌린지에 대한 기록을 남겨주세요.</string>
     <string name="activity_challenge_detail_iv_verification_check_content_description">위치 인증 상태</string>
     <string name="activity_challenge_detail_tv_verification_status_text">위치인증 미완료</string>
-    <string name="activity_challenge_detail_btn_submit_text">도전과제 활동 등록</string>
+    <string name="activity_challenge_detail_btn_submit_text">챌린지 활동 등록</string>
     <string name="guestbook_select_location_instruction">1. 지도에서 방문 장소를 선택하세요</string>
     <string name="activity_create_guestbook_tv_selected_location_text">선택된 위치 없음</string>
     <string name="activity_create_guestbook_tv_photo_count_text">사진 0/3</string>
@@ -84,7 +84,7 @@
     <string name="activity_my_badges_tv_badge_count_text">0개</string>
     <string name="activity_my_badges_iv_empty_badge_icon_content_description">배지 아이콘</string>
     <string name="activity_my_badges_tv_empty_badges_text">아직 획득한 배지가 없습니다</string>
-    <string name="activity_my_badges_tv_empty_badge_description_text">도전과제를 완료하고 특별한 배지를 모아보세요!</string>
+    <string name="activity_my_badges_tv_empty_badge_description_text">챌린지를 완료하고 특별한 배지를 모아보세요!</string>
     <string name="activity_profile_photo_content_description">프로필 사진</string>
     <string name="activity_profile_profile_name_text">새싹이</string>
     <string name="activity_profile_copy_code_content_description">친구 코드 복사</string>
@@ -93,7 +93,7 @@
     <string name="activity_profile_followers_text">0\n팔로워</string>
     <string name="activity_profile_following_text">0\n팔로잉</string>
     <string name="activity_profile_private_account_text">비공개 계정</string>
-    <string name="activity_profile_see_map_text">"내가 쓴 방명록     ›"</string>
+    <string name="activity_profile_see_map_text">"내 방명록     ›"</string>
     <string name="activity_profile_requests_text">"팔로우 요청     ›"</string>
     <string name="activity_profile_blocks_text">"차단 관리     ›"</string>
     <string name="activity_profile_block_text">차단</string>
@@ -105,7 +105,7 @@
     <string name="activity_profile_nav_map_text">지도</string>
     <string name="activity_profile_nav_friends_text">친구</string>
     <string name="activity_profile_nav_challenges_text">챌린지</string>
-    <string name="activity_profile_nav_profile_text">내 정보</string>
+    <string name="activity_profile_nav_profile_text">마이페이지</string>
     <string name="activity_profile_map_tv_title_text">사용자 지도</string>
     <string name="activity_relations_title_text">팔로우 요청</string>
     <string name="activity_relations_received_heading_text">받은 요청</string>
@@ -137,7 +137,7 @@
     <string name="dialog_map_filter_text_view_text_5">팔로잉 사용자</string>
     <string name="dialog_map_filter_btn_reset_filter_text">초기화</string>
     <string name="dialog_map_filter_btn_apply_filter_text">적용하기</string>
-    <string name="item_achievable_challenge_tv_challenge_title_text">도전과제 제목</string>
+    <string name="item_achievable_challenge_tv_challenge_title_text">챌린지 제목</string>
     <string name="item_achievable_challenge_tv_challenge_info_text">충남 아산</string>
     <string name="item_achievable_challenge_tv_challenge_distance_text">거리 계산 중...</string>
     <string name="item_badge_iv_badge_icon_content_description">배지 이미지</string>

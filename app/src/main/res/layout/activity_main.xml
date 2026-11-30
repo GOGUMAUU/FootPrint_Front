@@ -155,28 +155,73 @@
         android:paddingBottom="4dp"
         android:src="@drawable/ic_fp_my_location"
         android:stateListAnimator="@null"
-        app:layout_constraintBottom_toTopOf="@id/fabCreate"
+        app:layout_constraintBottom_toTopOf="@id/fabMain"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/fabCreate"
+    <!-- + 버튼을 누르면 왼쪽으로 펼쳐지는 메뉴 -->
+    <LinearLayout
+        android:id="@+id/fabMenu"
         android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/fabMain"
+        app:layout_constraintEnd_toStartOf="@id/fabMain"
+        app:layout_constraintTop_toTopOf="@id/fabMain">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/fabChallenge"
+            android:layout_width="wrap_content"
+            android:layout_height="50dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_fp_btn_yellow"
+            android:elevation="3dp"
+            android:fontFamily="@font/jua"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="5dp"
+            android:stateListAnimator="@null"
+            android:text="챌린지"
+            android:textAllCaps="false"
+            android:textColor="#5A3E00"
+            android:textSize="16sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/fabCreate"
+            android:layout_width="wrap_content"
+            android:layout_height="50dp"
+            android:background="@drawable/bg_fp_btn_coral"
+            android:drawableStart="@drawable/ic_fp_pencil"
+            android:drawablePadding="6dp"
+            android:elevation="3dp"
+            android:fontFamily="@font/jua"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="5dp"
+            android:stateListAnimator="@null"
+            android:text="방명록"
+            android:textAllCaps="false"
+            android:textColor="#4A2A1A"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/fabMain"
+        android:layout_width="52dp"
         android:layout_height="52dp"
         android:layout_margin="20dp"
-        android:background="@drawable/bg_fp_btn_coral"
-        android:drawableStart="@drawable/ic_fp_pencil"
-        android:drawablePadding="8dp"
-        android:fontFamily="@font/jua"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:paddingStart="22dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="5dp"
+        android:background="@drawable/bg_fp_round_button"
+        android:contentDescription="남기기 메뉴"
+        android:elevation="3dp"
+        android:paddingBottom="4dp"
+        android:src="@drawable/ic_fp_plus"
         android:stateListAnimator="@null"
-        android:text="방명록 남기기"
-        android:textAllCaps="false"
-        android:textColor="#4A2A1A"
-        android:textSize="17sp"
         app:layout_constraintBottom_toTopOf="@id/bottomNavBar"
         app:layout_constraintEnd_toEndOf="parent" />
 

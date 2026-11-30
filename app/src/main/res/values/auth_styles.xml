@@ -1,5 +1,6 @@
 <resources>
     <style name="AuthLabel">
+        <item name="android:fontFamily">@font/gowun_dodum</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">12dp</item>
@@ -8,6 +9,7 @@
         <item name="android:textSize">15sp</item>
     </style>
     <style name="AuthInput">
+        <item name="android:fontFamily">@font/gowun_dodum</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:background">@drawable/bg_auth_input</item>
@@ -16,5 +18,90 @@
         <item name="android:textColor">#76583D</item>
         <item name="android:textColorHint">#918979</item>
         <item name="android:textSize">15sp</item>
+    </style>
+    <style name="FpCircle" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/fp_card</item>
+        <item name="cardCornerRadius">22dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/fp_border</item>
+        <item name="strokeWidth">3dp</item>
+    </style>
+
+    <style name="FpCard" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/fp_card</item>
+        <item name="cardCornerRadius">26dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/fp_border</item>
+        <item name="strokeWidth">4dp</item>
+    </style>
+
+    <style name="FpCard.Dialog">
+        <item name="cardCornerRadius">30dp</item>
+        <item name="strokeColor">@color/fp_green</item>
+        <item name="strokeWidth">4dp</item>
+    </style>
+
+    <style name="FpBox" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="FpButton" parent="Widget.Material3.Button">
+        <item name="cornerRadius">22dp</item>
+        <item name="android:fontFamily">@font/jua</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="FpButton.Sky">
+        <item name="backgroundTint">@color/fp_sky</item>
+        <item name="android:textColor">@color/fp_sky_text</item>
+    </style>
+    <style name="FpButton.Yellow">
+        <item name="backgroundTint">@color/fp_yellow</item>
+        <item name="android:textColor">@color/fp_yellow_text</item>
+    </style>
+    <style name="FpButton.Coral">
+        <item name="backgroundTint">@color/fp_coral</item>
+        <item name="android:textColor">@color/fp_coral_text</item>
+    </style>
+    <style name="FpButton.Peach">
+        <item name="backgroundTint">@color/fp_peach</item>
+        <item name="android:textColor">@color/fp_peach_text</item>
+    </style>
+
+    <style name="FpToggle" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/fp_chip_bg</item>
+        <item name="strokeColor">@color/fp_border</item>
+        <item name="strokeWidth">3dp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:textColor">@color/fp_chip_text</item>
+        <item name="android:fontFamily">@font/jua</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+    <style name="FpToggle.Edit">
+        <item name="backgroundTint">@color/fp_chip_bg_edit</item>
+    </style>
+
+    <style name="FpLabelChip" parent="Widget.Material3.Chip.Assist">
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipCornerRadius">14dp</item>
+        <item name="android:fontFamily">@font/jua</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:clickable">false</item>
+    </style>
+
+    <style name="FpLike" parent="Widget.Material3.Button.TonalButton">
+        <item name="backgroundTint">@color/fp_like_bg</item>
+        <item name="android:textColor">@color/fp_like_text</item>
+        <item name="iconTint">@null</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:fontFamily">@font/jua</item>
+        <item name="android:textSize">17sp</item>
     </style>
 </resources>

@@ -4,7 +4,11 @@ import android.content.Intent;
 import android.widget.Toast;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
+import android.view.View;
+
+import com.bumptech.glide.Glide;
+import com.example.footprint.R;
+import com.example.footprint.util.BadgeImages;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -46,75 +50,84 @@ public class ChallengeAdapter
             @NonNull ChallengeViewHolder holder, int position) {
 
         Challenge challenge = challenges.get(position);
+        ItemAchievableChallengeBinding b = holder.binding;
 
-        // 도전과제 제목 표시
-        holder.binding.tvChallengeTitle.setText(challenge.title);
+        // 제목
+        b.tvChallengeTitle.setText(challenge.title);
 
-        // 현재 위치에서 도전과제까지의 거리 표시
-        if (challenge.distanceMeters == Float.MAX_VALUE) {
+        // 지역 · 유형
+        String type = "MULTI".equals(challenge.questType)
+                ? challenge.totalSteps + "차 챌린지"
+                : "단일 챌린지";
 
-            // GPS 위치를 확인하지 못한 경우
-            holder.binding.tvChallengeDistance.setText("거리 확인 불가");
-            holder.binding.tvChallengeCompletedCount.setText("해당 도전과제를 " + challenge.completedCount + "명이 달성했어요!");
-        } else if (challenge.distanceMeters < 1000) {
+        String region = challenge.regionName == null || challenge.regionName.isEmpty()
+                ? ""
+                : challenge.regionName + " · ";
 
-            // 1km 미만이면 m 단위
-            int meters = Math.round(challenge.distanceMeters);
+        b.tvChallengeMeta.setText(region + type);
 
-            holder.binding.tvChallengeDistance.setText(
-                    "목표까지" + meters + "m"
-            );
+        // 배지 이미지 (챌린지에 설정한 배지)
+        int badgeRes = BadgeImages.resolve(challenge.iconUrl);
 
+        if (badgeRes != 0) {
+            Glide.with(b.ivChallengeBadge).clear(b.ivChallengeBadge);
+            b.ivChallengeBadge.setImageResource(badgeRes);
         } else {
-
-            // 1km 이상이면 km 단위 (소수점 첫째 자리)
-            String distanceText = String.format(
-                    java.util.Locale.KOREA,
-                    "목표까지 %.1fkm",
-                    challenge.distanceMeters / 1000
-            );
-
-            holder.binding.tvChallengeDistance.setText(distanceText);
+            Glide.with(b.ivChallengeBadge)
+                    .load(challenge.iconUrl)
+                    .placeholder(R.drawable.ic_badge_default)
+                    .error(R.drawable.ic_badge_default)
+                    .fallback(R.drawable.ic_badge_default)
+                    .into(b.ivChallengeBadge);
         }
 
+        // 현재 위치에서 챌린지까지의 거리
+        if (challenge.distanceMeters == Float.MAX_VALUE) {
+            b.tvChallengeDistance.setText("거리 확인 중");
+        } else if (challenge.distanceMeters < 1000) {
+            b.tvChallengeDistance.setText(Math.round(challenge.distanceMeters) + "m");
+        } else {
+            b.tvChallengeDistance.setText(String.format(
+                    java.util.Locale.KOREA,
+                    "%.1fkm",
+                    challenge.distanceMeters / 1000
+            ));
+        }
 
-        // 백엔드에서 받은 완료 여부에 따라 진행률 표시
-        int progress = challenge.isCompleted ? 100 : 0;
+        // 차수 진행률 (예: 2/3)
+        int total = Math.max(1, challenge.totalSteps);
+        int done = challenge.isCompleted
+                ? total
+                : Math.min(challenge.completedSteps, total);
 
-        holder.binding.tvProgressPercent.setText(progress + "%");
+        b.progressChallenge.setProgress(done * 100 / total);
+        b.tvProgressPercent.setText(done + "/" + total);
 
-        holder.binding.getRoot().post(() -> {
-            int totalWidth = holder.binding.getRoot().getWidth();
+        // 달성 인원
+        b.tvChallengeCompletedCount.setText(
+                "지금까지 " + challenge.completedCount + "명이 달성했어요"
+        );
 
-            FrameLayout.LayoutParams params =
-                    (FrameLayout.LayoutParams)
-                            holder.binding.viewProgress.getLayoutParams();
+        // 달성 완료 카드 표시
+        if (challenge.isCompleted) {
+            b.layoutChallengeCard.setBackgroundResource(R.drawable.bg_ch_card_done);
+            b.tvChallengeDone.setVisibility(View.VISIBLE);
+        } else {
+            b.layoutChallengeCard.setBackgroundResource(R.drawable.bg_ch_card);
+            b.tvChallengeDone.setVisibility(View.GONE);
+        }
 
-            params.width = totalWidth * progress / 100;
-            holder.binding.viewProgress.setLayoutParams(params);
-        });
-
-
-        // 도전과제 카드 클릭 시 상세 화면으로 이동
+        // 챌린지 카드 클릭 시 상세 화면으로 이동
         holder.binding.getRoot().setOnClickListener(v -> {
 
-            // 이미 완료한 도전과제는 상세 화면으로 이동하지 않음
-            if (challenge.isCompleted) {
-                Toast.makeText(
-                        v.getContext(),
-                        "이미 완료한 도전과제입니다.",
-                        Toast.LENGTH_SHORT
-                ).show();
-                return;
-            }
-
+            // 완료한 챌린지도 상세 화면에서 인증 기록 확인 가능
             Intent intent = new Intent(
                     v.getContext(),
                     ChallengeDetailActivity.class
             );
 
 
-            // 선택한 도전과제 정보 전달
+            // 선택한 챌린지 정보 전달
             intent.putExtra("challengeId", challenge.id);
             intent.putExtra("challengeTitle", challenge.title);
             intent.putExtra("challengeDescription", challenge.description);

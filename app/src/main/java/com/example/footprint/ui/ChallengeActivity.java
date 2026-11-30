@@ -174,7 +174,7 @@ public class ChallengeActivity extends AppCompatActivity {
                 selectFilter("following")
         );
 
-        // 도전과제 목록 연결
+        // 챌린지 목록 연결
         challengeAdapter = new ChallengeAdapter();
 
         binding.rvAchievableChallenges.setLayoutManager(
@@ -199,6 +199,17 @@ public class ChallengeActivity extends AppCompatActivity {
 
         // 처음에는 전체 필터 선택
         selectFilter("all");
+
+        // 챌린지 만들기 화면으로 이동
+        binding.btnCreateChallenge.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    ChallengeActivity.this,
+                    CreateChallengeActivity.class
+            );
+
+            startActivity(intent);
+        });
         }
 
     @Override
@@ -272,24 +283,20 @@ public class ChallengeActivity extends AppCompatActivity {
     // 선택되지 않은 필터 디자인
     private void resetFilter(TextView filterButton) {
         filterButton.setBackgroundResource(
-                R.drawable.bg_filter_normal
+                R.drawable.bg_ch_chip_off
         );
-        filterButton.setTextColor(
-                android.graphics.Color.BLACK
-        );
+        filterButton.setTextColor(0xFF75664D);
     }
 
     // 선택된 필터 디자인
     private void activateFilter(TextView filterButton) {
         filterButton.setBackgroundResource(
-                R.drawable.bg_filter_selected
+                R.drawable.bg_ch_chip_on
         );
-        filterButton.setTextColor(
-                android.graphics.Color.WHITE
-        );
+        filterButton.setTextColor(android.graphics.Color.WHITE);
     }
 
-    // 필터 조건에 맞는 도전과제 목록 조회
+    // 필터 조건에 맞는 챌린지 목록 조회
     private void loadChallenges() {
 
         ApiService apiService = ApiClient.get();
@@ -337,7 +344,7 @@ public class ChallengeActivity extends AppCompatActivity {
                                 && response.body() != null) {
 
                             Log.d("ChallengeAPI",
-                                    "조회된 도전과제 수: "
+                                    "조회된 챌린지 수: "
                                             + response.body().LocalChallenges_totalCount);
 
                             allChallenges.clear();
@@ -364,6 +371,11 @@ public class ChallengeActivity extends AppCompatActivity {
                                 challenge.creatorId = item.creatorId;
                                 challenge.questType = item.questType;
 
+                                // 배지 및 차수 진행 현황
+                                challenge.iconUrl = item.iconUrl;
+                                challenge.totalSteps = Math.max(1, item.totalSteps);
+                                challenge.completedSteps = item.completedSteps;
+
                                 allChallenges.add(challenge);
                             }
 
@@ -379,7 +391,7 @@ public class ChallengeActivity extends AppCompatActivity {
 
                             Toast.makeText(
                                     ChallengeActivity.this,
-                                    "도전과제 목록을 불러오지 못했습니다.",
+                                    "챌린지 목록을 불러오지 못했습니다.",
                                     Toast.LENGTH_SHORT
                             ).show();
                         }
@@ -409,7 +421,7 @@ public class ChallengeActivity extends AppCompatActivity {
         );
     }
 
-    // 도전과제 제목 검색
+    // 챌린지 제목 검색
     private void setupSearch() {
 
         binding.etChallengeSearch.addTextChangedListener(
@@ -473,12 +485,12 @@ public class ChallengeActivity extends AppCompatActivity {
         ArrayAdapter<String> regionAdapter =
                 new ArrayAdapter<>(
                         this,
-                        android.R.layout.simple_spinner_item,
+                        R.layout.item_ch_spinner,
                         regionOptions
                 );
 
         regionAdapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
+                R.layout.item_ch_spinner_dropdown
         );
 
         filterBinding.spinnerRegion.setAdapter(regionAdapter);
@@ -490,7 +502,7 @@ public class ChallengeActivity extends AppCompatActivity {
         );
 
 
-        // 3. 기존에 적용한 도전과제 유형 복원
+        // 3. 기존에 적용한 챌린지 유형 복원
         if ("SINGLE".equals(selectedQuestType)) {
 
             filterBinding.rgChallengeType.check(
@@ -546,7 +558,7 @@ public class ChallengeActivity extends AppCompatActivity {
                     getRegionIndex(defaultRegion)
             );
 
-            // 도전과제 유형 전체
+            // 챌린지 유형 전체
             filterBinding.rgChallengeType.check(
                     R.id.rbTypeAll
             );
@@ -573,7 +585,7 @@ public class ChallengeActivity extends AppCompatActivity {
                     : regionOptions[regionPosition];
 
 
-            // 선택된 도전과제 유형 저장
+            // 선택된 챌린지 유형 저장
             int typeId =
                     filterBinding.rgChallengeType
                             .getCheckedRadioButtonId();
@@ -621,6 +633,15 @@ public class ChallengeActivity extends AppCompatActivity {
 
         // BottomSheet 화면에 표시
         dialog.show();
+
+        // 기본 흰 배경을 없애 둥근 크림색 시트가 보이도록
+        android.view.View sheet = dialog.findViewById(
+                com.google.android.material.R.id.design_bottom_sheet
+        );
+
+        if (sheet != null) {
+            sheet.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        }
     }
 
     // 지역 이름에 해당하는 Spinner 위치 찾기
@@ -643,7 +664,7 @@ public class ChallengeActivity extends AppCompatActivity {
         return 0;
     }
 
-    // 주소에서 도전과제 필터에 사용할 지역명 추출
+    // 주소에서 챌린지 필터에 사용할 지역명 추출
     private String normalizeRegion(String address) {
 
         if (address == null || address.trim().isEmpty()) {
@@ -833,7 +854,7 @@ public class ChallengeActivity extends AppCompatActivity {
             return;
         }
 
-        // 각 도전과제까지의 거리 계산
+        // 각 챌린지까지의 거리 계산
         for (Challenge challenge : allChallenges) {
 
             float[] results = new float[1];
@@ -849,7 +870,7 @@ public class ChallengeActivity extends AppCompatActivity {
             challenge.distanceMeters = results[0];
         }
 
-        // 현재 위치에서 가까운 도전과제부터 정렬
+        // 현재 위치에서 가까운 챌린지부터 정렬
         allChallenges.sort((a, b) ->
                 Float.compare(a.distanceMeters, b.distanceMeters)
         );

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_fp_card_detail"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="28dp">
+
+        <!-- 팝업 제목 및 닫기 버튼 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_fp_avatar"
+                android:importantForAccessibility="no"
+                android:padding="7dp"
+                android:src="@drawable/mascot" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/jua"
+                android:text="보상 배지 고르기"
+                android:textColor="#2F7A44"
+                android:textSize="21sp" />
+
+            <ImageView
+                android:id="@+id/btnCloseBadgeDialog"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_fp_close"
+                android:clickable="true"
+                android:contentDescription="닫기"
+                android:focusable="true"
+                android:padding="11dp"
+                android:src="@drawable/ic_fp_close" />
+
+        </LinearLayout>
+
+        <!-- 안내 문구 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_fp_notice"
+            android:fontFamily="@font/gowun_dodum"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp"
+            android:text="챌린지를 완료한 친구가 받게 될 배지예요!"
+            android:textColor="#75664D"
+            android:textSize="14sp" />
+
+        <!-- 배지 목록 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvBadgeList"
+            android:layout_width="match_parent"
+            android:layout_height="320dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingBottom="4dp" />
+
+        <!-- 배지 선택 완료 버튼 -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnConfirmBadge"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_badge_confirm"
+            android:enabled="false"
+            android:fontFamily="@font/jua"
+            android:minHeight="0dp"
+            android:paddingBottom="5dp"
+            android:stateListAnimator="@null"
+            android:text="배지를 선택해 주세요"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp" />
+
+    </LinearLayout>
+</FrameLayout>

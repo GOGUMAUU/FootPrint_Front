@@ -56,6 +56,7 @@
         </provider>
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.FootPrint.Startup"
             android:exported="true">
             <intent-filter>
                 <action
@@ -66,6 +67,12 @@
         </activity>
         <activity
             android:name=".ui.EditGuestbookActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.CreateChallengeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.ChallengeLocationPickerActivity"
             android:exported="false" />
     </application>
 </manifest>

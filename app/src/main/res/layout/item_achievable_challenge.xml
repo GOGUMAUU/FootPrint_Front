@@ -1,81 +1,145 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="100dp"
-    android:layout_marginBottom="6dp"
-    android:background="#F2F2F2">
-    <!-- 카드 기본 배경 -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#F2F2F2" />
+    android:layout_height="wrap_content"
+    android:padding="6dp">
 
-    <!-- 기존 성취도 진행 막대 -->
-    <View
-        android:id="@+id/viewProgress"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:background="#9E9E9E" />
-    <!-- 도전과제 정보 -->
     <LinearLayout
+        android:id="@+id/layoutChallengeCard"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="12dp">
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_ch_card"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="14dp">
+
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <!-- 도전과제 제목 -->
-            <TextView
-                android:id="@+id/tvChallengeTitle"
-                android:layout_width="match_parent"
+            <!-- 챌린지 배지 -->
+            <ImageView
+                android:id="@+id/ivChallengeBadge"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_fp_avatar"
+                android:importantForAccessibility="no"
+                android:padding="9dp"
+                android:scaleType="fitCenter" />
+
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="@string/item_achievable_challenge_tv_challenge_title_text"
-                android:textColor="#222222"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:maxLines="1"
-                android:ellipsize="end" />
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <!-- 목표 지점까지 남은 거리 -->
+                <!-- 챌린지 제목 -->
+                <TextView
+                    android:id="@+id/tvChallengeTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/jua"
+                    android:maxLines="1"
+                    android:textColor="#3D523E"
+                    android:textSize="19sp" />
+
+                <!-- 지역 · 유형 -->
+                <TextView
+                    android:id="@+id/tvChallengeMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/gowun_dodum"
+                    android:maxLines="1"
+                    android:textColor="#85765C"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- 목표까지 거리 -->
             <TextView
                 android:id="@+id/tvChallengeDistance"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:text="목표까지 거리 계산 중..."
-                android:textColor="#555555"
-                android:textSize="12sp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_ch_chip_green"
+                android:fontFamily="@font/gowun_dodum"
                 android:maxLines="1"
-                android:ellipsize="end" />
-
-            <!-- 달성한 사용자 수 -->
-            <TextView
-                android:id="@+id/tvChallengeCompletedCount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="0명이 달성했어요!"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp"
                 android:textColor="#287D46"
-                android:textSize="12sp"
-                android:maxLines="1"
-                android:ellipsize="end" />
-
+                android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- 기존 성취도 퍼센트 -->
-        <TextView
-            android:id="@+id/tvProgressPercent"
-            android:layout_width="wrap_content"
+        <!-- 진행률 -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:text="@string/activity_challenge_detail_tv_detail_progress_text"
-            android:textColor="#222222"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ProgressBar
+                android:id="@+id/progressChallenge"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="0dp"
+                android:layout_height="12dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/bg_ch_progress" />
+
+            <TextView
+                android:id="@+id/tvProgressPercent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="@font/jua"
+                android:textColor="#2F7A44"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <!-- 하단: 달성 인원 / 달성 완료 표시 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvChallengeCompletedCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/gowun_dodum"
+                android:maxLines="1"
+                android:textColor="#65836A"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvChallengeDone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_ch_count_pill"
+                android:fontFamily="@font/jua"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp"
+                android:text="✓ 달성 완료"
+                android:textColor="#B7791F"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

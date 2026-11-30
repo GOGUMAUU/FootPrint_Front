@@ -8,22 +8,29 @@ public class Challenge {
     public boolean locationVerified;
     public boolean isCompleted;
 
-    // 도전과제를 달성한 전체 인원 수
+    // 챌린지를 달성한 전체 인원 수
     public long completedCount;
 
-    // 도전과제 목표 위치
+    // 챌린지 목표 위치
     public double latitude;
     public double longitude;
 
-    // 현재 위치에서 도전과제까지의 거리 (미터)
+    // 현재 위치에서 챌린지까지의 거리 (미터)
     public float distanceMeters = Float.MAX_VALUE;
 
-    // 도전과제 카테고리
+    // 챌린지 카테고리
     public String category;
 
-    // 도전과제 생성자 ID
+    // 챌린지 생성자 ID
     public Long creatorId;
 
-    // 도전과제 유형
+    // 챌린지 유형
     public String questType;
+
+    // 배지 이미지 ("badge:<id>" 또는 이미지 주소)
+    public String iconUrl;
+
+    // 전체 차수 / 내가 인증한 차수
+    public int totalSteps = 1;
+    public int completedSteps;
 }
