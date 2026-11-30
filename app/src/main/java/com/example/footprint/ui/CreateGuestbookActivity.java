@@ -165,6 +165,13 @@ public class CreateGuestbookActivity extends AppCompatActivity {
             letterRecipientName = b.getString(RecipientPickerSheet.RESULT_NAME);
             renderLetterRecipient();
         });
+        // 친구 화면의 '💌 편지' 버튼으로 들어온 경우: 받는 친구를 미리 골라 둔 채 편지 쓰기로 시작
+        long letterTo = getIntent().getLongExtra(EXTRA_LETTER_TO_ID, -1L);
+        if (letterTo > 0) {
+            letterRecipientId = letterTo;
+            letterRecipientName = getIntent().getStringExtra(EXTRA_LETTER_TO_NAME);
+            binding.rbLetter.setChecked(true);
+        }
         binding.btnBack.setOnClickListener(v -> finish());
         binding.etContent.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -251,7 +258,11 @@ public class CreateGuestbookActivity extends AppCompatActivity {
         if (!dir.exists()) dir.mkdirs();
         File file = new File(dir, "cam_" + System.currentTimeMillis() + ".jpg");
         cameraUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
-        takePhoto.launch(cameraUri);
+        try {
+            takePhoto.launch(cameraUri);
+        } catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(this, "카메라 앱을 찾을 수 없어요. 갤러리에서 골라 주세요.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void renderPhotos() {
@@ -394,6 +405,9 @@ public class CreateGuestbookActivity extends AppCompatActivity {
     }
 
     // ───────────────────────── 💌 편지 ─────────────────────────
+
+    public static final String EXTRA_LETTER_TO_ID = "letter_to_id";
+    public static final String EXTRA_LETTER_TO_NAME = "letter_to_name";
 
     private boolean letterMode;
     @androidx.annotation.Nullable private Long letterRecipientId;

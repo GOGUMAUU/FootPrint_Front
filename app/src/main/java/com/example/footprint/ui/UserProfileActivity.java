@@ -34,7 +34,7 @@ public final class UserProfileActivity extends AppCompatActivity {
             });
         }
         binding.settings.setVisibility(own ? View.VISIBLE : View.GONE);
-        for (View view : new View[]{binding.requests,binding.blocks,binding.mapBubblePickDivider,binding.mapBubblePick,binding.editActions,binding.logout,binding.bottomNav}) view.setVisibility(own ? View.VISIBLE : View.GONE);
+        for (View view : new View[]{binding.seeMapDivider,binding.requests,binding.requestsDivider,binding.blocks,binding.mapBubblePickDivider,binding.mapBubblePick,binding.editActions,binding.logout,binding.bottomNav}) view.setVisibility(own ? View.VISIBLE : View.GONE);
         renderMapBubblePick(binding.mapBubblePick);
         binding.mapBubblePick.setOnClickListener(v -> showMapBubblePickDialog(binding.mapBubblePick));
         binding.editProfile.setOnClickListener(v -> binding.editSection.setVisibility(binding.editSection.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
@@ -104,9 +104,9 @@ public final class UserProfileActivity extends AppCompatActivity {
         });
         binding.guestbookCount.setOnClickListener(v -> binding.seeMap.performClick());
         binding.navMyMap.setOnClickListener(v -> binding.seeMap.performClick());
-        binding.navMap.setOnClickListener(v -> startActivity(new android.content.Intent(this,com.example.footprint.MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)));
-        binding.navFriends.setOnClickListener(v -> startActivity(new android.content.Intent(this,UserSearchActivity.class)));
-        binding.navChallenges.setOnClickListener(v -> LocationConsent.request(this, () -> startActivity(new android.content.Intent(this,ChallengeActivity.class))));
+        binding.navMap.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, com.example.footprint.MainActivity.class, "nearby"));
+        binding.navFriends.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, UserSearchActivity.class));
+        binding.navChallenges.setOnClickListener(v -> LocationConsent.request(this, () -> com.example.footprint.util.NavTabs.go(this, ChallengeActivity.class)));
         binding.navProfile.setSelected(true);
         binding.navProfile.setClickable(false);
         binding.navProfile.setTextColor(android.graphics.Color.parseColor("#2F7D46"));

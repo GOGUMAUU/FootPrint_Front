@@ -116,7 +116,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
         map.start(() -> switchMode("nearby"));
 
         binding.fabCreate.setOnClickListener(v -> com.example.footprint.ui.LocationConsent.request(this, () -> startActivity(new Intent(this, CreateGuestbookActivity.class))));
-        binding.btnUsers.setOnClickListener(v -> startActivity(new Intent(this, UserSearchActivity.class)));
+        binding.btnUsers.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, UserSearchActivity.class));
         /*
         android.widget.Button accountButton = new android.widget.Button(this);
         accountButton.setText("로그아웃");
@@ -130,7 +130,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
         locationPolicyButton.setText("위치 동의 관리");
         */
         binding.btnMap.setOnClickListener(v -> switchMode("nearby"));
-        binding.btnProfile.setOnClickListener(v -> startActivity(new Intent(this, com.example.footprint.ui.UserProfileActivity.class)));
+        binding.btnProfile.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, com.example.footprint.ui.UserProfileActivity.class));
         /*
         ((android.widget.LinearLayout) binding.btnUsers.getParent()).addView(locationPolicyButton);
         locationPolicyButton.setOnClickListener(v -> {
@@ -159,7 +159,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
                     }).show();
         });
          */
-        binding.btnChallenges.setOnClickListener(v -> com.example.footprint.ui.LocationConsent.request(this, () -> startActivity(new Intent(this, ChallengeActivity.class))));
+        binding.btnChallenges.setOnClickListener(v -> com.example.footprint.ui.LocationConsent.request(this, () -> com.example.footprint.util.NavTabs.go(this, ChallengeActivity.class)));
         binding.btnMyLocation.setOnClickListener(v -> goToMyLocation());
         binding.btnLetters.setOnClickListener(v -> com.example.footprint.ui.LetterBoxSheet.show(getSupportFragmentManager(),
                 currentLocation == null ? null : currentLocation.getLatitude(),
@@ -504,6 +504,15 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
     }
 
     @Override public void onLetterBoxClosed() { refreshLetterDot(); }
+
+    /** 다른 탭 화면에서 '지도' / '내 지도' 탭을 눌러 돌아왔을 때 */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String m = intent.getStringExtra(com.example.footprint.util.NavTabs.EXTRA_MAP_MODE);
+        if (m != null && map.isReady() && !m.equals(mode)) switchMode(m);
+    }
 
     /** 아직 안 열어 본 받은 편지가 있으면 편지함 버튼에 핑크 점 */
     private void refreshLetterDot() {

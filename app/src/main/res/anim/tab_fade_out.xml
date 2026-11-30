@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 하단 탭 이동: 이전 화면은 빠르게 흐려짐 -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:anim/accelerate_interpolator"
+    android:duration="140"
+    android:fromAlpha="1.0"
+    android:toAlpha="0.0" />

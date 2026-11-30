@@ -119,6 +119,12 @@ public class ChallengeActivity extends AppCompatActivity {
     private Location currentLocation;
     private boolean firstResume = true;
 
+    // 처음 들어올 때 '전체 → 내 지역'으로 목록이 한 번 바뀌며 깜빡이던 문제 방지:
+    // 현재 위치로 기본 지역이 정해질 때까지(또는 실패/4초 초과) 첫 조회를 미룸
+    private boolean waitingForRegion = true;
+    private boolean initializing;
+    private final Runnable regionTimeout = this::regionReady;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -140,10 +146,18 @@ public class ChallengeActivity extends AppCompatActivity {
         // 현재 위치 확인 시작
         checkLocationPermission();
 
-        // 뒤로가기 버튼
+        // 뒤로가기 버튼 (탭 화면이 되면서 하단 탭으로 이동하므로 숨김)
         binding.btnHome.setOnClickListener(v -> {
             getOnBackPressedDispatcher().onBackPressed();
         });
+        binding.btnHome.setVisibility(android.view.View.GONE);
+
+        // 하단 탭
+        com.example.footprint.util.NavTabs.select(binding.navChallenges);
+        binding.navMap.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, com.example.footprint.MainActivity.class, "nearby"));
+        binding.navMyMap.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, com.example.footprint.MainActivity.class, "me"));
+        binding.navFriends.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, UserSearchActivity.class));
+        binding.navProfile.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, UserProfileActivity.class));
 
 
         // 내 배지 버튼 클릭 시 배지 화면으로 이동
@@ -194,11 +208,15 @@ public class ChallengeActivity extends AppCompatActivity {
 
         // 아래로 당겨서 새로고침
         binding.swipeRefreshLayout.setOnRefreshListener(() -> {
+            waitingForRegion = false;
             loadChallenges();
         });
 
-        // 처음에는 전체 필터 선택
+        // 처음에는 전체 필터 선택 (실제 조회는 기본 지역이 정해진 뒤 한 번만)
+        initializing = true;
         selectFilter("all");
+        initializing = false;
+        searchHandler.postDelayed(regionTimeout, 4000);
 
         // 챌린지 만들기 화면으로 이동
         binding.btnCreateChallenge.setOnClickListener(v -> {
@@ -229,6 +247,7 @@ public class ChallengeActivity extends AppCompatActivity {
     }
     @Override
     protected void onDestroy() {
+        searchHandler.removeCallbacks(regionTimeout);
 
         if (searchRunnable != null) {
             searchHandler.removeCallbacks(searchRunnable);
@@ -249,6 +268,7 @@ public class ChallengeActivity extends AppCompatActivity {
 
     // 선택된 필터 변경
     private void selectFilter(String filter) {
+        if (!initializing) waitingForRegion = false; // 사용자가 직접 고르면 바로 조회
         selectedFilter = filter;
 
         // 모든 필터를 선택 해제 상태로 변경
@@ -297,7 +317,21 @@ public class ChallengeActivity extends AppCompatActivity {
     }
 
     // 필터 조건에 맞는 챌린지 목록 조회
+    /** 기본 지역이 정해졌거나(또는 실패/시간 초과) → 첫 조회 */
+    private void regionReady() {
+        if (!waitingForRegion) return;
+        waitingForRegion = false;
+        searchHandler.removeCallbacks(regionTimeout);
+        loadChallenges();
+    }
+
     private void loadChallenges() {
+
+        // 기본 지역을 아직 정하는 중이면 로딩만 보여 주고 기다림
+        if (waitingForRegion) {
+            binding.swipeRefreshLayout.setRefreshing(true);
+            return;
+        }
 
         ApiService apiService = ApiClient.get();
 
@@ -350,7 +384,9 @@ public class ChallengeActivity extends AppCompatActivity {
                             allChallenges.clear();
 
                             for (ChallengeListResponse.ChallengeItem item
-                                    : response.body().challenges) {
+                                    : (response.body().challenges == null
+                                        ? java.util.Collections.<ChallengeListResponse.ChallengeItem>emptyList()
+                                        : response.body().challenges)) {
 
                                 Challenge challenge = new Challenge();
 
@@ -451,7 +487,7 @@ public class ChallengeActivity extends AppCompatActivity {
                         }
 
                         // 400ms 후 검색 실행
-                        searchRunnable = () -> loadChallenges();
+                        searchRunnable = () -> { waitingForRegion = false; loadChallenges(); };
 
                         searchHandler.postDelayed(
                                 searchRunnable,
@@ -624,6 +660,7 @@ public class ChallengeActivity extends AppCompatActivity {
 
 
             // 선택한 필터 조건으로 목록 다시 조회
+            waitingForRegion = false;
             loadChallenges();
 
             // BottomSheet 닫기
@@ -811,9 +848,11 @@ public class ChallengeActivity extends AppCompatActivity {
                     // 사용자가 직접 필터를 적용하지 않은 경우만
                     // 자동으로 지역 필터 적용
                     if (!isRegionManuallySelected) {
-
                         selectedRegion = defaultRegion;
-
+                    }
+                    if (waitingForRegion) {
+                        regionReady(); // 첫 조회: 지역이 정해진 상태로 한 번만
+                    } else if (!isRegionManuallySelected) {
                         loadChallenges();
                     }
 
@@ -823,6 +862,7 @@ public class ChallengeActivity extends AppCompatActivity {
                             "ChallengeRegion",
                             "주소 변환 실패: " + response.code()
                     );
+                    regionReady();
                 }
             }
 
@@ -843,6 +883,7 @@ public class ChallengeActivity extends AppCompatActivity {
                         "주소 변환 API 연결 실패",
                         t
                 );
+                regionReady();
             }
         });
     }
@@ -920,6 +961,7 @@ public class ChallengeActivity extends AppCompatActivity {
 
         if (!fineGranted && !coarseGranted) {
             binding.tvCurrentLocation.setText("위치 권한이 필요합니다.");
+            regionReady();
             return;
         }
 
@@ -950,6 +992,7 @@ public class ChallengeActivity extends AppCompatActivity {
                 binding.tvCurrentLocation.setText(
                         "현재 위치를 확인할 수 없습니다."
                 );
+                regionReady();
             }
 
         }).addOnFailureListener(e -> {
@@ -957,6 +1000,7 @@ public class ChallengeActivity extends AppCompatActivity {
             binding.tvCurrentLocation.setText(
                     "위치 확인 중 오류가 발생했습니다."
             );
+            regionReady();
 
         });
     }
@@ -986,6 +1030,7 @@ public class ChallengeActivity extends AppCompatActivity {
             if (granted) {
                 getCurrentLocation();
             } else {
+                regionReady();
                 binding.tvCurrentLocation.setText(
                         "위치 권한이 거부되었습니다."
                 );

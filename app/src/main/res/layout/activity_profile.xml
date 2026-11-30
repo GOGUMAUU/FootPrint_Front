@@ -137,6 +137,7 @@
                     android:text="@string/activity_profile_see_map_text"
                     android:drawableStart="@drawable/ic_profile_flag" />
                 <View
+                    android:id="@+id/seeMapDivider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="#EAD9A8" />
@@ -147,6 +148,7 @@
                     android:text="@string/activity_profile_requests_text"
                     android:drawableStart="@drawable/ic_profile_people" />
                 <View
+                    android:id="@+id/requestsDivider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="#EAD9A8" />
@@ -171,11 +173,13 @@
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/follow"
                 style="@style/ProfileAction"
+                android:layout_marginTop="14dp"
                 android:text="@string/activity_challenge_btn_filter_following_text"
                 android:visibility="gone" />
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/block"
                 style="@style/ProfileSecondary"
+                android:layout_marginTop="8dp"
                 android:text="@string/activity_profile_block_text"
                 android:visibility="gone" />
             <LinearLayout
@@ -209,6 +213,7 @@
                 android:id="@+id/editSection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
                 android:orientation="vertical"
                 android:background="@drawable/bg_profile_card"
                 android:padding="16dp"
@@ -222,15 +227,18 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/chooseImage"
                     style="@style/ProfileSecondary"
-                    android:text="@string/activity_profile_choose_image_text" />
+                    android:text="@string/activity_profile_choose_image_text" 
+                    android:layout_marginTop="12dp" />
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/deleteImage"
                     style="@style/ProfileSecondary"
-                    android:text="@string/activity_profile_delete_image_text" />
+                    android:text="@string/activity_profile_delete_image_text" 
+                    android:layout_marginTop="8dp" />
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/save"
                     style="@style/ProfileAction"
-                    android:text="@string/activity_profile_save_text" />
+                    android:text="@string/activity_profile_save_text" 
+                    android:layout_marginTop="8dp" />
             </LinearLayout>
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/logout"

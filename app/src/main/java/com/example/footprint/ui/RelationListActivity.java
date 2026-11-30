@@ -28,14 +28,15 @@ public final class RelationListActivity extends AppCompatActivity {
         binding.title.setText(type.equals("requests") ? "팔로우 요청" : type.equals("blocks") ? "차단 목록" : type.equals("followers") ? "팔로워" : "팔로잉");
         binding.back.setOnClickListener(v -> finish());
         binding.receivedHeading.setVisibility(type.equals("requests") ? View.VISIBLE : View.GONE);
-        binding.sentSection.setVisibility(type.equals("requests") ? View.VISIBLE : View.GONE);
+        // 보낸 요청 목록은 아직 서버 API가 없어 항상 실패 문구만 보였음 → 섹션 자체를 숨김
+        binding.sentSection.setVisibility(View.GONE);
         binding.list.setLayoutManager(new LinearLayoutManager(this));
         binding.retry.setOnClickListener(v -> model.load(type,id,false));
         binding.scroll.setOnScrollChangeListener((androidx.core.widget.NestedScrollView.OnScrollChangeListener) (scroll,x,y,oldX,oldY) -> {
             if (y > oldY && !scroll.canScrollVertically(1) && Boolean.TRUE.equals(model.more.getValue())
                     && !Boolean.TRUE.equals(model.busy.getValue()) && model.error.getValue().isEmpty()) model.load(type,id,true);
         });
-        if (type.equals("requests")) {
+        if (false && type.equals("requests")) { // 보낸 요청 API 생기면 다시 켜기
             sentModel = new ViewModelProvider(this).get("sent-requests", RelationListViewModel.class);
             binding.sentList.setLayoutManager(new LinearLayoutManager(this));
             sentModel.rows.observe(this, rows -> {
@@ -84,12 +85,20 @@ public final class RelationListActivity extends AppCompatActivity {
                 }
                 public int getItemCount() { return rows.size(); }
             });
-            binding.error.setText(rows.isEmpty() ? "목록이 비어 있습니다." : "");
-            binding.error.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+            // 비었으면 딱딱한 문구 대신 마스코트 안내 카드
+            binding.error.setVisibility(View.GONE);
+            binding.retry.setVisibility(View.GONE);
+            if (rows.isEmpty()) {
+                String[] msg = emptyMessage(type);
+                binding.emptyState.emptyTitle.setText(msg[0]);
+                binding.emptyState.emptySub.setText(msg[1]);
+            }
+            binding.emptyState.getRoot().setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+            if (type.equals("requests")) binding.receivedHeading.setText(rows.isEmpty() ? "받은 요청" : "받은 요청 " + rows.size());
         });
         model.error.observe(this, message -> {
             binding.retry.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
-            if (!message.isEmpty()) { binding.error.setText(message); binding.error.setVisibility(View.VISIBLE); }
+            if (!message.isEmpty()) { binding.emptyState.getRoot().setVisibility(View.GONE); binding.error.setText(message); binding.error.setVisibility(View.VISIBLE); }
         });
         model.busy.observe(this, busy -> {
             binding.retry.setEnabled(!busy);
@@ -104,4 +113,14 @@ public final class RelationListActivity extends AppCompatActivity {
         }
     }
     private static final class Holder extends RecyclerView.ViewHolder { Holder(View view) { super(view); } }
+
+    /** 목록이 비었을 때 안내 문구 [제목, 설명] */
+    private static String[] emptyMessage(String type) {
+        switch (type) {
+            case "requests": return new String[]{"아직 받은 팔로우 요청이 없어요", "친구 코드를 공유하면 친구가 나를 찾을 수 있어요"};
+            case "blocks": return new String[]{"차단한 사용자가 없어요", "불편한 사용자는 프로필에서 차단할 수 있어요"};
+            case "followers": return new String[]{"아직 팔로워가 없어요", "방명록을 남기면 친구들이 찾아올 거예요 👣"};
+            default: return new String[]{"아직 팔로우한 친구가 없어요", "친구 찾기에서 닉네임이나 친구 코드로 찾아보세요"};
+        }
+    }
 }
