@@ -53,8 +53,10 @@ public class ProfileMapActivity extends AppCompatActivity {
 
         map = new FootprintMapController(this, binding.profileMapView);
         map.setOnGuestbookClickListener(this::openGuestbook);
-        map.setOnClusterClickListener(cluster -> GuestbookBoardSheet.show(getSupportFragmentManager(),
-                cluster.getClusterIds(), null, null, cluster.getLocationName(), false));
+        // 상세 열람은 서버가 현재 위치로 거리 검증 → 위치를 꼭 같이 보내야 함
+        map.setOnClusterClickListener(cluster -> withCurrentLocation((lat, lng) ->
+                GuestbookBoardSheet.show(getSupportFragmentManager(),
+                        cluster.getClusterIds(), lat, lng, cluster.getLocationName(), false)));
         map.setOnCameraIdleListener((center, zoom) -> scheduleReload());
         map.start(() -> {
             map.resetZoomRange();
@@ -109,15 +111,34 @@ public class ProfileMapActivity extends AppCompatActivity {
     }
 
     private void openGuestbook(Guestbook g) {
-        Toast.makeText(this, g.getShortText(), Toast.LENGTH_SHORT).show();
-        com.example.footprint.ui.GuestbookDetailDialog.open(
-                getSupportFragmentManager(),
-                g.getId(),
-                null,
-                null,
-                g.getLocationName(),
-                g.getCreatedAt()
-        );
+        withCurrentLocation((lat, lng) -> com.example.footprint.ui.GuestbookDetailDialog.open(
+                getSupportFragmentManager(), g.getId(), lat, lng,
+                g.getLocationName(), g.getCreatedAt()));
+    }
+
+    private interface LocationReady { void run(Double lat, Double lng); }
+
+    /** 현재 위치를 한 번 구해서 넘김. 권한/위치가 없으면 null (내 글은 서버가 위치 없이도 열어줌) */
+    @android.annotation.SuppressLint("MissingPermission")
+    private void withCurrentLocation(LocationReady then) {
+        boolean granted = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED
+                || androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        if (!granted) { then.run(null, null); return; }
+        com.google.android.gms.location.FusedLocationProviderClient client =
+                com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(this);
+        client.getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+                .addOnSuccessListener(this, loc -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (loc != null) { then.run(loc.getLatitude(), loc.getLongitude()); return; }
+                    client.getLastLocation().addOnSuccessListener(this, last -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (last != null) then.run(last.getLatitude(), last.getLongitude());
+                        else then.run(null, null);
+                    });
+                })
+                .addOnFailureListener(this, e -> { if (!isFinishing() && !isDestroyed()) then.run(null, null); });
     }
 
     // ───────────────────────── 생명주기 관리 ─────────────────────────
