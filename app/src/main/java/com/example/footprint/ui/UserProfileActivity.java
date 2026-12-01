@@ -134,7 +134,16 @@ public final class UserProfileActivity extends AppCompatActivity {
             intent.putExtra("TARGET_USER_NICKNAME", user.nickname);
             startActivity(intent);
         });
-        binding.guestbookCount.setOnClickListener(v -> binding.seeMap.performClick());
+        binding.guestbookCount.setOnClickListener(v -> {
+            com.example.footprint.data.model.UserProfile user = model.profile.getValue();
+            if (user == null || user.userId == null) return;
+
+            android.content.Intent intent = new android.content.Intent(this, UserGuestbookListActivity.class);
+            intent.putExtra("TARGET_USER_ID", user.userId.longValue());
+            intent.putExtra("TARGET_USER_NICKNAME", user.nickname);
+            intent.putExtra("IS_OWN", own);
+            startActivity(intent);
+        });
         binding.navMyMap.setOnClickListener(v ->
                 com.example.footprint.util.NavTabs.go(this, com.example.footprint.MainActivity.class, "me"));
         binding.navMap.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, com.example.footprint.MainActivity.class, "nearby"));
