@@ -49,6 +49,7 @@ public final class UserProfileActivity extends AppCompatActivity {
             });
         }
         binding.settings.setVisibility(own ? View.VISIBLE : View.GONE);
+        binding.seeMap.setVisibility(own ? View.GONE : View.VISIBLE);
         for (View view : new View[]{binding.seeMapDivider,binding.requests,binding.requestsDivider,binding.blocks,binding.mapBubblePickDivider,binding.mapBubblePick,binding.editActions,binding.logout,binding.bottomNav}) view.setVisibility(own ? View.VISIBLE : View.GONE);
         renderMapBubblePick(binding.mapBubblePick);
         binding.mapBubblePick.setOnClickListener(v -> showMapBubblePickDialog(binding.mapBubblePick));
@@ -134,7 +135,8 @@ public final class UserProfileActivity extends AppCompatActivity {
             startActivity(intent);
         });
         binding.guestbookCount.setOnClickListener(v -> binding.seeMap.performClick());
-        binding.navMyMap.setOnClickListener(v -> binding.seeMap.performClick());
+        binding.navMyMap.setOnClickListener(v ->
+                com.example.footprint.util.NavTabs.go(this, com.example.footprint.MainActivity.class, "me"));
         binding.navMap.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, com.example.footprint.MainActivity.class, "nearby"));
         binding.navFriends.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, UserSearchActivity.class));
         binding.navChallenges.setOnClickListener(v -> LocationConsent.request(this, () -> com.example.footprint.util.NavTabs.go(this, ChallengeActivity.class)));
