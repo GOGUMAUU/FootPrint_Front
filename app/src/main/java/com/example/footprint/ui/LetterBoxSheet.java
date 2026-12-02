@@ -188,7 +188,7 @@ public class LetterBoxSheet extends BottomSheetDialogFragment {
                     status(h, "그 자리에 가면 열려요", R.drawable.bg_fp_chip_letter, "#B5546C");
                 }
             } else {
-                if (l.opened) status(h, nz(l.recipientNickname) + "님이 열어봤어요 · " + shortDate(l.openedAt), R.drawable.bg_fp_chip_vis, "#2F5E35");
+                if (l.opened) status(h, nz(l.recipientNickname) + "님이 열어봤어요 · " + shortDate(l.openedAt) + (l.hearted ? " · 💗 마음 도착" : ""), R.drawable.bg_fp_chip_vis, "#2F5E35");
                 else status(h, "아직 열어보지 않았어요", R.drawable.bg_fp_chip_letter, "#B5546C");
             }
             h.itemView.setAlpha(inbox && !canOpen(l) ? 0.75f : 1f);

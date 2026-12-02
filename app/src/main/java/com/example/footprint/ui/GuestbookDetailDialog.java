@@ -48,6 +48,11 @@ public class GuestbookDetailDialog extends DialogFragment {
     private String previewPlace;
     private String previewDate;
     private boolean liked;
+    /** 편지: 받은 사람은 "마음 보내기", 보낸 사람은 받은 마음만 확인 */
+    private boolean letterMode, letterMine;
+    /** 지도를 새로 그려야 하는 변화 (편지를 열어서 지도에서 빠짐 / 삭제) */
+    private boolean mapChanged;
+    public static final String RESULT_MAP_CHANGED = "guestbook_map_changed";
     private long likeCount;
     private boolean busy;
     private Call<?> authorCall;
@@ -206,6 +211,10 @@ public class GuestbookDetailDialog extends DialogFragment {
         renderPhotos(d.photoUrls);
         binding.ownerRow.setVisibility(d.mine ? View.VISIBLE : View.GONE);
         binding.btnEdit.setTag(d);
+        letterMode = d.letter;
+        letterMine = d.mine;
+        // 받은 편지를 열었으면 지도에서 빠져야 함 → 닫힐 때 지도 새로고침
+        if (d.letter && !d.mine) mapChanged = true;
         renderLike();
         renderFootprint(d);
         if (d.letter) styleAsLetter(d);
@@ -429,6 +438,7 @@ public class GuestbookDetailDialog extends DialogFragment {
                 busy = false;
                 if (res.isSuccessful()) {
                     Toast.makeText(appCtx, "방명록을 삭제했어요.", Toast.LENGTH_SHORT).show();
+                    mapChanged = true;
                     if (isAdded()) dismissAllowingStateLoss();
                     return;
                 }
@@ -447,13 +457,31 @@ public class GuestbookDetailDialog extends DialogFragment {
 
     // ---------- 좋아요 ----------
     private void renderLike() {
+        View row = (View) binding.btnLike.getParent();
+        if (letterMode) {
+            // 편지 하트 = 받은 사람이 보내는 "마음". 오른쪽 끝에 작게
+            ((android.widget.LinearLayout) row).setGravity(android.view.Gravity.END | android.view.Gravity.CENTER_VERTICAL);
+            if (letterMine) {
+                binding.btnLike.setVisibility(likeCount > 0 ? View.VISIBLE : View.GONE);
+                binding.btnLike.setEnabled(false);
+                binding.btnLike.setText("마음을 받았어요");
+                binding.btnLike.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fp_heart, 0, 0, 0);
+            } else {
+                binding.btnLike.setVisibility(View.VISIBLE);
+                binding.btnLike.setText(liked ? "마음 보냈어요" : "마음 보내기");
+                binding.btnLike.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        liked ? R.drawable.ic_fp_heart : R.drawable.ic_fp_heart_outline, 0, 0, 0);
+            }
+            return;
+        }
+        ((android.widget.LinearLayout) row).setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
         binding.btnLike.setText("좋아요 " + likeCount);
         binding.btnLike.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 liked ? R.drawable.ic_fp_heart : R.drawable.ic_fp_heart_outline, 0, 0, 0);
     }
 
     private void toggleLike() {
-        if (busy) return;
+        if (busy || (letterMode && letterMine)) return;
         busy = true;
         binding.btnLike.setEnabled(false);
         Call<Void> call = liked
@@ -491,5 +519,13 @@ public class GuestbookDetailDialog extends DialogFragment {
         } catch (Exception ignored) {
         }
         return "서버 오류가 났어요. (코드 " + res.code() + ")";
+    }
+
+    @Override
+    public void onDismiss(@NonNull android.content.DialogInterface dialog) {
+        super.onDismiss(dialog);
+        if (mapChanged && isAdded()) {
+            getParentFragmentManager().setFragmentResult(RESULT_MAP_CHANGED, new Bundle());
+        }
     }
 }
