@@ -88,7 +88,8 @@ public class ProfileMapActivity extends AppCompatActivity {
                 bounds[3],
                 filterState.getPeriod(),
                 filterState.getAgeGroup(),
-                com.example.footprint.util.MapPrefs.pick(this)
+                com.example.footprint.util.MapPrefs.pick(this),
+                null // 남의 지도에는 편지 필터 없음
         );
 
         boundsCall.enqueue(new Callback<>() {
