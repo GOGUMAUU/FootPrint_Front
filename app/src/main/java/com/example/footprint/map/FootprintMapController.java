@@ -411,13 +411,13 @@ public class FootprintMapController {
 
             // 모양·텍스트가 같으면 캐시에서 즉시 꺼냄 (특히 💌 편지는 1번만 생성 후 전부 재사용)
             String cacheKey = isLetter
-                    ? "LETTER:" + shortText
+                    ? "LETTER:" + g.getClusterCount() + ":" + g.isLetterSent()
                     : "MARKER:" + isHighlight + ":" + shortText;
 
             Bitmap bitmap = bitmapCache.get(cacheKey);
             if (bitmap == null) {
                 bitmap = isLetter
-                        ? GuestbookMarkerRenderer.createLetterBitmap(context, shortText)
+                        ? GuestbookMarkerRenderer.createLetterBitmap(context, g.getClusterCount(), g.isLetterSent())
                         : GuestbookMarkerRenderer.createMarkerBitmap(context, shortText, isHighlight);
                 if (bitmap != null) {
                     bitmapCache.put(cacheKey, bitmap);

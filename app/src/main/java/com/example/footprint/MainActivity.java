@@ -107,6 +107,10 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
         map = new FootprintMapController(this, binding.mapView);
         map.setOnGuestbookClickListener(this::openGuestbook);
         map.setOnClusterClickListener(this::openBoard);
+        // 편지를 열었거나 글을 지웠으면 지도 다시 그림 (열린 편지는 지도에서 빠지고 편지함으로)
+        getSupportFragmentManager().setFragmentResultListener(
+                com.example.footprint.ui.GuestbookDetailDialog.RESULT_MAP_CHANGED, this,
+                (key, result) -> scheduleReloadForCamera());
         map.setOnCameraIdleListener((center, zoom) -> {
             // 코드로 옮긴 이동은 여기로 안 옴 → 사용자가 직접 움직인 것.
             // 내 위치에서 50m 넘게 떨어진 곳을 보고 있으면 더 이상 내 위치로 끌고 오지 않는다
@@ -396,7 +400,8 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
                     currentLocation.getLongitude(),
                     zoom,
                     com.example.footprint.util.MapPrefs.pick(this),
-                    filterState.getPeriod()
+                    filterState.getPeriod(),
+                    filterState.lettersParam()
             );
             nearbyCall.enqueue(new Callback<>() {
                 @Override
@@ -427,7 +432,8 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
                     bounds[3],
                     filterState.getPeriod(),
                     filterState.getAgeGroup(),
-                    com.example.footprint.util.MapPrefs.pick(this)
+                    com.example.footprint.util.MapPrefs.pick(this),
+                    filterState.lettersParam()
             );
             boundsCall.enqueue(new Callback<>() {
                 @Override
@@ -461,7 +467,8 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
 
     /** 멀리서 본 클러스터 클릭(줌인)은 지도 컴포넌트가 처리하고, 여기로는 일반 방명록만 들어옴 */
     private void openGuestbook(Guestbook g) {
-        if ("nearby".equals(mode) && !g.isAccessible()) {
+        // 내가 보낸 편지는 거리와 상관없이 열어볼 수 있음
+        if ("nearby".equals(mode) && !g.isAccessible() && !g.isLetterSent()) {
             String distMsg = g.getDistanceMeter() != null
                     ? String.format(Locale.getDefault(), " (현재 거리: %.0fm)", g.getDistanceMeter())
                     : "";
