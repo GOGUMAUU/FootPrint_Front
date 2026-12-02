@@ -111,7 +111,12 @@ public class ProfileMapActivity extends AppCompatActivity {
     private void openGuestbook(Guestbook g) {
         Toast.makeText(this, g.getShortText(), Toast.LENGTH_SHORT).show();
         com.example.footprint.ui.GuestbookDetailDialog.open(
-                getSupportFragmentManager(), g.getId(), null, null
+                getSupportFragmentManager(),
+                g.getId(),
+                null,
+                null,
+                g.getLocationName(),
+                g.getCreatedAt()
         );
     }
 
