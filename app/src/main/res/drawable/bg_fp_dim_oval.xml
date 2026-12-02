@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 편집 모드: 프로필 사진 위 어두운 원 (눌러서 변경) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#73000000" />
+</shape>
