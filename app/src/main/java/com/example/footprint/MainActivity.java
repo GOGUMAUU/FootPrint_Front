@@ -47,6 +47,11 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
 
     private ActivityMainBinding binding;
     private FootprintMapController map;
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (map != null) map.filterTouch(ev); // 주변 지도 반경 경계에서 드래그 멈춤
+        return super.dispatchTouchEvent(ev);
+    }
     private FusedLocationProviderClient fusedClient;
 
     private Location currentLocation;
