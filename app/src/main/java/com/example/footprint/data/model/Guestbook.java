@@ -25,6 +25,7 @@ public class Guestbook {
     private java.util.List<Long> clusterIds; // 묶인 글 id (대표 포함). 게시판 목록 조회용
     private String nickname;       // 게시판 목록 조회 / 편지일 때 옴
     private Boolean letter;        // 그 자리에서 열리는 편지
+    private Long footprintCount;   // 👣 다녀간 사람 수 (작성한 방명록 목록에서 옴)
     private Boolean letterSent;    // 내가 보낸 아직 안 읽힌 편지 (편지 필터에서 흐리게)
 
     private boolean representative;
@@ -45,6 +46,7 @@ public class Guestbook {
     public Double getDistanceMeter() { return distanceMeter; }
     public boolean isAccessible() { return isAccessible == null || isAccessible; }
     public int getLikeCount() { return likeCount != null ? likeCount : 0; }
+    public long getFootprintCount() { return footprintCount != null ? footprintCount : 0L; }
     public boolean isClustered() { return Boolean.TRUE.equals(isClustered); }
     public int getClusterCount() { return clusterCount != null ? clusterCount : 1; }
     public java.util.List<Long> getClusterIds() { return clusterIds; }
