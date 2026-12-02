@@ -54,6 +54,7 @@
             android:textColor="#2F7D46"
             android:textSize="18sp" />
         <androidx.appcompat.widget.AppCompatButton
+            android:fontFamily="@font/jua"
             android:id="@+id/copyCode"
             style="@style/ProfileAction"
             android:background="@drawable/bg_fp_btn_green"
@@ -82,6 +83,7 @@
             android:textColorHint="#A99985"
             android:textSize="15sp" />
         <androidx.appcompat.widget.AppCompatButton
+            android:fontFamily="@font/jua"
             android:id="@+id/btnSearch"
             style="@style/ProfileAction"
             android:background="@drawable/bg_fp_btn_green"
@@ -160,6 +162,7 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
     <androidx.appcompat.widget.AppCompatButton
+        android:fontFamily="@font/jua"
         android:id="@+id/btnMore"
         style="@style/ProfileSecondary"
         android:text="@string/activity_user_search_btn_more_text"

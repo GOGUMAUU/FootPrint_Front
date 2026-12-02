@@ -48,6 +48,7 @@
 
     <!-- 접힌 상태에서 표시하는 요약 정보 -->
     <TextView
+        android:fontFamily="@font/gowun_dodum"
         android:id="@+id/tvStepSummary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -112,6 +113,7 @@
                 android:contentDescription="@null" />
 
             <TextView
+                android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/tvStepLocation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -140,6 +142,7 @@
 
         <!-- 인증 반경 안내 -->
         <TextView
+            android:fontFamily="@font/gowun_dodum"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -180,6 +183,7 @@
                 android:textSize="14sp" />
 
             <TextView
+                android:fontFamily="@font/gowun_dodum"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"

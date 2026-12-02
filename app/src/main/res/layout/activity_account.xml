@@ -130,6 +130,7 @@
                 android:accessibilityLiveRegion="polite"
                 android:visibility="gone" />
             <androidx.appcompat.widget.AppCompatButton
+                android:fontFamily="@font/jua"
                 android:id="@+id/changePassword"
                 style="@style/ProfileAction"
                 android:layout_height="52dp"
@@ -154,12 +155,14 @@
                 android:textStyle="bold"
                 android:layout_marginBottom="12dp" />
             <androidx.appcompat.widget.AppCompatButton
+                android:fontFamily="@font/jua"
                 android:id="@+id/logout"
                 style="@style/ProfileSecondary"
                 android:layout_height="52dp"
                 android:text="@string/activity_account_logout_text"
                 android:letterSpacing="0" />
             <androidx.appcompat.widget.AppCompatButton
+                android:fontFamily="@font/jua"
                 android:id="@+id/deleteAccount"
                 style="@style/ProfileSecondary"
                 android:layout_height="52dp"

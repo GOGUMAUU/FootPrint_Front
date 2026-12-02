@@ -29,6 +29,7 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.appcompat.widget.AppCompatButton
+            android:fontFamily="@font/jua"
             android:id="@+id/btnNearby"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -37,10 +38,10 @@
             android:stateListAnimator="@null"
             android:text="주변"
             android:textColor="@color/selector_toggle_text"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="14sp" />
 
         <androidx.appcompat.widget.AppCompatButton
+            android:fontFamily="@font/jua"
             android:id="@+id/btnFollowing"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -49,12 +50,12 @@
             android:stateListAnimator="@null"
             android:text="팔로잉"
             android:textColor="@color/selector_toggle_text"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="14sp" />
     </LinearLayout>
 
     <!-- 2. 우측 상단 플로팅 필터 버튼 -->
     <androidx.appcompat.widget.AppCompatButton
+        android:fontFamily="@font/jua"
         android:id="@+id/btnFilter"
         android:layout_width="wrap_content"
         android:layout_height="48dp"
@@ -68,7 +69,6 @@
         android:text="필터"
         android:textColor="#5C432D"
         android:textSize="13sp"
-        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
     <LinearLayout
@@ -84,26 +84,31 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/btnMap"
             style="@style/ProfileNavItem"
             android:text="@string/activity_profile_nav_map_text"
             android:drawableTop="@drawable/ic_profile_pin" />
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/btnMyMap"
             style="@style/ProfileNavItem"
             android:text="@string/my_map"
             android:drawableTop="@drawable/ic_profile_flag" />
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/btnUsers"
             style="@style/ProfileNavItem"
             android:text="@string/activity_profile_nav_friends_text"
             android:drawableTop="@drawable/ic_profile_people" />
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/btnChallenges"
             style="@style/ProfileNavItem"
             android:text="@string/activity_profile_nav_challenges_text"
             android:drawableTop="@drawable/ic_profile_star" />
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/btnProfile"
             style="@style/ProfileNavItem"
             android:text="@string/activity_profile_nav_profile_text"

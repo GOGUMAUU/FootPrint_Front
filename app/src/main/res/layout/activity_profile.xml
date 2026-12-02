@@ -78,6 +78,7 @@
                         android:textColor="#5E4128"
                         android:textSize="12sp" />
                     <TextView
+                        android:fontFamily="@font/gowun_dodum"
                         android:id="@+id/settings"
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -267,18 +268,21 @@
                     android:background="#EAD9A8" />
                 <!-- 지도에서 묶인 말풍선의 대표 글 기준 (기기별 설정) -->
                 <TextView
+                    android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/mapBubblePick"
                     style="@style/ProfileMenuRow"
                     android:text="지도 말풍선에 보일 글"
                     android:drawableStart="@drawable/ic_profile_pin" />
             </LinearLayout>
             <androidx.appcompat.widget.AppCompatButton
+                android:fontFamily="@font/jua"
                 android:id="@+id/follow"
                 style="@style/ProfileAction"
                 android:layout_marginTop="14dp"
                 android:text="@string/activity_challenge_btn_filter_following_text"
                 android:visibility="gone" />
             <androidx.appcompat.widget.AppCompatButton
+                android:fontFamily="@font/jua"
                 android:id="@+id/block"
                 style="@style/ProfileSecondary"
                 android:layout_marginTop="8dp"
@@ -294,6 +298,7 @@
                 android:accessibilityLiveRegion="polite"
                 android:visibility="gone" />
             <androidx.appcompat.widget.AppCompatButton
+                android:fontFamily="@font/jua"
                 android:id="@+id/retry"
                 style="@style/ProfileSecondary"
                 android:text="@string/activity_profile_retry_text"
