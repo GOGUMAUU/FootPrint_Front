@@ -16,9 +16,9 @@ public final class AccountSettingsActivity extends AppCompatActivity {
         AccountViewModel model = new ViewModelProvider(this).get(AccountViewModel.class);
         binding.changePassword.setOnClickListener(v -> model.password(binding.currentPassword.getText().toString(), binding.newPassword.getText().toString(), binding.confirmPassword.getText().toString()));
         binding.logout.setOnClickListener(v -> Session.logout(this));
-        binding.deleteAccount.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("회원 탈퇴")
+        binding.deleteAccount.setOnClickListener(v -> com.example.footprint.util.FpDialog.show(new AlertDialog.Builder(this).setTitle("회원 탈퇴")
                 .setMessage("계정 탈퇴를 요청하고 모든 세션에서 로그아웃합니다. 데이터 보존·재인증 정책은 서버 확정이 필요합니다. 계속할까요?")
-                .setNegativeButton("취소", null).setPositiveButton("탈퇴", (d,w) -> model.delete()).show());
+                .setNegativeButton("취소", null).setPositiveButton("탈퇴", (d,w) -> model.delete())));
         model.error.observe(this, message -> {
             binding.error.setText(message);
             binding.error.setVisibility(message == null || message.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);

@@ -81,8 +81,8 @@ public final class UserProfileActivity extends AppCompatActivity {
         });
         binding.block.setOnClickListener(v -> {
             com.example.footprint.data.model.UserProfile user = model.profile.getValue(); if (user == null) return;
-            new androidx.appcompat.app.AlertDialog.Builder(this).setMessage(user.blockedByMe ? "차단을 해제할까요? 이전 관계는 복구되지 않습니다." : "차단하면 팔로우와 대기 요청이 정리됩니다.")
-                    .setNegativeButton("취소", null).setPositiveButton("확인", (d,w) -> model.relationship(user.blockedByMe ? "unblock" : "block", id)).show();
+            com.example.footprint.util.FpDialog.show(new androidx.appcompat.app.AlertDialog.Builder(this).setMessage(user.blockedByMe ? "차단을 해제할까요? 이전 관계는 복구되지 않습니다." : "차단하면 팔로우와 대기 요청이 정리됩니다.")
+                    .setNegativeButton("취소", null).setPositiveButton("확인", (d,w) -> model.relationship(user.blockedByMe ? "unblock" : "block", id)));
         });
         binding.title.setText((own ? "마이페이지" : "사용자 프로필") + (ProfileRepository.mock() ? " · Mock" : ""));
         binding.title.setVisibility(ProfileRepository.mock() || !own ? View.VISIBLE : View.GONE);

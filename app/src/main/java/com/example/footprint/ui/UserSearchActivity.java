@@ -206,9 +206,9 @@ public class UserSearchActivity extends AppCompatActivity {
                     String operation = profile.blockedByMe ? "unblock" : following || requested ? "unfollow" : "follow";
                     if ("follow".equals(operation)) { relation.relationship(operation, user.userId); return; }
                     String label = profile.blockedByMe ? "차단 해제" : requested ? "요청 취소" : "언팔로우";
-                    new androidx.appcompat.app.AlertDialog.Builder(UserSearchActivity.this)
+                    com.example.footprint.util.FpDialog.show(new androidx.appcompat.app.AlertDialog.Builder(UserSearchActivity.this)
                             .setMessage(label + "할까요?").setNegativeButton("취소", null)
-                            .setPositiveButton(label, (dialog, which) -> relation.relationship(operation, user.userId)).show();
+                            .setPositiveButton(label, (dialog, which) -> relation.relationship(operation, user.userId)));
                 });
             }
             holder.itemView.setOnClickListener(v -> {
