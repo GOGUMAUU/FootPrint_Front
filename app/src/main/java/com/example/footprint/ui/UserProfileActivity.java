@@ -98,10 +98,9 @@ public final class UserProfileActivity extends AppCompatActivity {
             boolean hasPhoto = user != null && user.profileImageUrl != null && !user.profileImageUrl.isEmpty();
             Runnable pick = () -> picker.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
             if (!hasPhoto) { pick.run(); return; }
-            new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("프로필 사진")
-                    .setItems(new String[]{"사진 변경", "사진 삭제"}, (d, which) -> {
-                        if (which == 0) pick.run(); else model.deleteImage();
-                    }).show();
+            FpOptionsDialog.show(this, "프로필 사진", null,
+                    new FpOptionsDialog.Option("사진 변경", null, pick),
+                    new FpOptionsDialog.Option("사진 삭제", null, true, model::deleteImage));
         });
         if (own) {
             View.OnClickListener coverMenu = v -> {
@@ -109,10 +108,9 @@ public final class UserProfileActivity extends AppCompatActivity {
                 boolean hasCover = user != null && user.coverImageUrl != null && !user.coverImageUrl.isEmpty();
                 Runnable pick = () -> coverPicker.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
                 if (!hasCover) { pick.run(); return; }
-                new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("프로필 배경")
-                        .setItems(new String[]{"배경 사진 변경", "기본 배경으로"}, (d, which) -> {
-                            if (which == 0) pick.run(); else model.deleteCover();
-                        }).show();
+                FpOptionsDialog.show(this, "프로필 배경", null,
+                        new FpOptionsDialog.Option("배경 사진 변경", null, pick),
+                        new FpOptionsDialog.Option("기본 배경으로", null, true, model::deleteCover));
             };
             binding.coverOverlay.setOnClickListener(coverMenu);
         }
