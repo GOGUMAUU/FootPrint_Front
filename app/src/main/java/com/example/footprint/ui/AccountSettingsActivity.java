@@ -30,6 +30,8 @@ public final class AccountSettingsActivity extends AppCompatActivity {
         profile.profile.observe(this, user -> {
             if (user == null) return;
             rendering[0] = true; binding.privateAccount.setChecked(user.isPrivate); rendering[0] = false;
+            // busy=false 알림이 프로필 값보다 먼저 와서 스위치가 계속 잠겨 있던 문제 → 여기서도 풀어줌
+            binding.privateAccount.setEnabled(!Boolean.TRUE.equals(profile.busy.getValue()));
         });
         profile.busy.observe(this, busy -> binding.privateAccount.setEnabled(!busy && profile.profile.getValue() != null));
         profile.error.observe(this, message -> {
