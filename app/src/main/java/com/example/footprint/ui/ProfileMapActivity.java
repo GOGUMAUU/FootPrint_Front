@@ -60,7 +60,7 @@ public class ProfileMapActivity extends AppCompatActivity {
             map.resetZoomRange();
             map.clearRadiusLimit();
             map.moveCamera(36.35, 127.8, (int) Math.round(AppConfig.ZOOM_COUNTRY));
-            scheduleReload();
+            loadUserGuestbooks();
         });
     }
     private void scheduleReload() {

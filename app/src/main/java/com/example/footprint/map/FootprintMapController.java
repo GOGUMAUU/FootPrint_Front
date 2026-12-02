@@ -77,6 +77,7 @@ public class FootprintMapController {
     private Polygon challengeRadiusPolygon;
 
     private final Map<String, Guestbook> guestbookByLabelId = new HashMap<>();
+    private final android.util.LruCache<String, Bitmap> bitmapCache = new android.util.LruCache<>(150);
 
     @Nullable private OnGuestbookClickListener guestbookClickListener;
     @Nullable private OnCameraIdleListener cameraIdleListener;
@@ -90,6 +91,8 @@ public class FootprintMapController {
     // 반경 제한 (주변 모드 등). limitCenter == null 이면 제한 없음
     @Nullable private LatLng limitCenter;
     private double limitRadiusMeters;
+
+
 
     public FootprintMapController(@NonNull Context context, @NonNull MapView mapView) {
         this.context = context;
@@ -358,17 +361,32 @@ public class FootprintMapController {
 
         for (Guestbook g : list) {
             String labelId = "guestbook-" + g.getId();
-            Bitmap bitmap = g.isLetter()
-                    ? GuestbookMarkerRenderer.createLetterBitmap(context, g.getShortText())
-                    : GuestbookMarkerRenderer.createMarkerBitmap(context, g.getShortText(), g.isRepresentative() || g.isClustered());
+            boolean isLetter = g.isLetter();
+            boolean isHighlight = g.isRepresentative() || g.isClustered();
+            String shortText = g.getShortText();
+
+            // 모양·텍스트가 같으면 캐시에서 즉시 꺼냄 (특히 💌 편지는 1번만 생성 후 전부 재사용)
+            String cacheKey = isLetter
+                    ? "LETTER:" + shortText
+                    : "MARKER:" + isHighlight + ":" + shortText;
+
+            Bitmap bitmap = bitmapCache.get(cacheKey);
+            if (bitmap == null) {
+                bitmap = isLetter
+                        ? GuestbookMarkerRenderer.createLetterBitmap(context, shortText)
+                        : GuestbookMarkerRenderer.createMarkerBitmap(context, shortText, isHighlight);
+                if (bitmap != null) {
+                    bitmapCache.put(cacheKey, bitmap);
+                }
+            }
+
+            if (bitmap == null) continue;
             Label label = guestbookLayer.addLabel(
                     LabelOptions.from(labelId, LatLng.from(g.getLatitude(), g.getLongitude()))
-                            // 말풍선은 꼬리 끝(아래 가운데), 편지 동그라미는 원의 중심이 실제 좌표를 가리키도록
-                            .setStyles(LabelStyle.from(bitmap).setAnchorPoint(0.5f, g.isLetter() ? 0.47f : 1.0f)));
+                            .setStyles(LabelStyle.from(bitmap).setAnchorPoint(0.5f, isLetter ? 0.47f : 1.0f)));
             if (label != null) guestbookByLabelId.put(labelId, g);
         }
     }
-
     public void clearGuestbooks() {
         guestbookByLabelId.clear();
         if (guestbookLayer != null) guestbookLayer.removeAll();

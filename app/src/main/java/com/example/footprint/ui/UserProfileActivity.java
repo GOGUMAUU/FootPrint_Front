@@ -178,7 +178,16 @@ public final class UserProfileActivity extends AppCompatActivity {
         });
         if (model.profile.getValue() == null) model.load(id);
     }
-    @Override protected void onResume() { super.onResume(); if (model != null) model.load(getIntent().getLongExtra("userId",0)); }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // 이미 로드된 데이터가 없을 때만 호출 (중복 API 요청 방지)
+        if (model != null && model.profile.getValue() == null) {
+            model.load(getIntent().getLongExtra("userId", 0));
+        }
+    }
+
 
     /** 지도 말풍선에 보일 글 선택 (다른 팝업과 같은 카드 스타일) */
     private void showMapBubblePickDialog(android.widget.TextView row) {
