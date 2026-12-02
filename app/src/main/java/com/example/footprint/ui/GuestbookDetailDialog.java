@@ -281,7 +281,7 @@ public class GuestbookDetailDialog extends DialogFragment {
         binding.tvTitle.setTextColor(0xFFC0607A);
         String from = d.nickname == null || d.nickname.isEmpty() ? "친구" : d.nickname;
         String to = d.recipientNickname == null || d.recipientNickname.isEmpty() ? "친구" : d.recipientNickname;
-        binding.tvTitle.setText(d.mine ? "💌 " + to + "에게 보낸 편지" : "💌 " + from + "의 편지");
+        binding.tvTitle.setText(d.mine ? to + "에게 보낸 편지" :  from + "의 편지");
         binding.tvContent.setBackgroundResource(R.drawable.bg_fp_letter_paper);
         binding.tvContent.setTextColor(0xFF6B3A48);
         binding.tvChipVis.setBackgroundResource(R.drawable.bg_fp_chip_letter);
