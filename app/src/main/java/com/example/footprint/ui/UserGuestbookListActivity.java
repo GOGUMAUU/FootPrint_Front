@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.footprint.api.ApiClient;
 import com.example.footprint.data.model.Guestbook;
+import com.example.footprint.data.model.PageResponse;
 import com.example.footprint.databinding.ActivityUserGuestbookListBinding;
 import com.example.footprint.databinding.ItemGuestbookListBinding;
 
@@ -50,30 +51,24 @@ public class UserGuestbookListActivity extends AppCompatActivity {
     }
 
     private void loadGuestbooks() {
-        // 기존 영역 조회 API로 전 세계 범위(-90~90, -180~180)를 넘기거나,
-        // 백엔드에 사용자별 목록 조회 API(예: getUserGuestbooks(targetUserId))가 있다면 그 메서드로 교체하세요.
-        ApiClient.get().getGuestbooksInBounds(
-                "user",
-                targetUserId,
-                20,
-                -90.0, -180.0, 90.0, 180.0,
-                "ALL",
-                "ALL",
-                "latest"
-        ).enqueue(new Callback<List<Guestbook>>() {
+        Call<PageResponse<Guestbook>> call =
+                ApiClient.get().getUserGuestbooks(targetUserId, null, "latest", 0, 100);
+
+        call.enqueue(new Callback<PageResponse<Guestbook>>() {
             @Override
-            public void onResponse(@NonNull Call<List<Guestbook>> call, @NonNull Response<List<Guestbook>> response) {
-                if (!response.isSuccessful() || response.body() == null) {
+            public void onResponse(@NonNull Call<PageResponse<Guestbook>> call,
+                                   @NonNull Response<PageResponse<Guestbook>> response) {
+                if (!response.isSuccessful() || response.body() == null || response.body().content == null) {
                     showEmpty(true);
                     return;
                 }
-                List<Guestbook> list = response.body();
+                List<Guestbook> list = response.body().content;
                 adapter.setItems(list);
                 showEmpty(list.isEmpty());
             }
 
             @Override
-            public void onFailure(@NonNull Call<List<Guestbook>> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<PageResponse<Guestbook>> call, @NonNull Throwable t) {
                 Toast.makeText(UserGuestbookListActivity.this, "방명록을 불러오지 못했습니다.", Toast.LENGTH_SHORT).show();
                 showEmpty(true);
             }
@@ -119,7 +114,15 @@ public class UserGuestbookListActivity extends AppCompatActivity {
             holder.itemBinding.tvLikes.setText("♥ " + item.getLikeCount());
 
             holder.itemView.setOnClickListener(v ->
-                    GuestbookDetailDialog.open(getSupportFragmentManager(), item.getId(), null, null));
+                    GuestbookDetailDialog.open(
+                            getSupportFragmentManager(),
+                            item.getId(),
+                            null,
+                            null,
+                            item.getLocationName(),
+                            item.getCreatedAt()
+                    )
+            );
         }
 
         @Override

@@ -37,12 +37,16 @@ public class GuestbookDetailDialog extends DialogFragment {
     private static final String ARG_ID = "id";
     private static final String ARG_LAT = "lat";
     private static final String ARG_LNG = "lng";
+    private static final String ARG_PLACE = "place";
+    private static final String ARG_DATE = "date";
     private static final float WIDTH_RATIO = 0.88f;
 
     private DialogGuestbookDetailBinding binding;
     private long guestbookId;
     private Double lat;
     private Double lng;
+    private String previewPlace;
+    private String previewDate;
     private boolean liked;
     private long likeCount;
     private boolean busy;
@@ -50,7 +54,11 @@ public class GuestbookDetailDialog extends DialogFragment {
     private GuestbookDetail current;
 
     public static void open(FragmentManager fm, long id, @Nullable Double lat, @Nullable Double lng) {
-        // 마커를 빠르게 두 번 누르거나 화면이 백그라운드로 가는 순간 눌렀을 때 생기는 중복/크래시 방지
+        open(fm, id, lat, lng, null, null);
+    }
+
+    public static void open(FragmentManager fm, long id, @Nullable Double lat, @Nullable Double lng,
+                            @Nullable String place, @Nullable String createdAt) {
         if (fm.isStateSaved() || fm.findFragmentByTag("guestbook_detail") != null) return;
         GuestbookDetailDialog f = new GuestbookDetailDialog();
         Bundle b = new Bundle();
@@ -59,6 +67,8 @@ public class GuestbookDetailDialog extends DialogFragment {
             b.putDouble(ARG_LAT, lat);
             b.putDouble(ARG_LNG, lng);
         }
+        if (place != null) b.putString(ARG_PLACE, place);
+        if (createdAt != null) b.putString(ARG_DATE, createdAt);
         f.setArguments(b);
         f.show(fm, "guestbook_detail");
     }
@@ -96,6 +106,10 @@ public class GuestbookDetailDialog extends DialogFragment {
             lat = a.getDouble(ARG_LAT);
             lng = a.getDouble(ARG_LNG);
         }
+        // ▼ 이 두 줄을 추가해서 Bundle에 담긴 위치·날짜를 꺼내옵니다
+        previewPlace = a.getString(ARG_PLACE);
+        previewDate = a.getString(ARG_DATE);
+
         binding.btnClose.setOnClickListener(v -> dismiss());
         binding.btnLike.setOnClickListener(v -> toggleLike());
         binding.btnDelete.setOnClickListener(v -> confirmDelete());
@@ -103,9 +117,39 @@ public class GuestbookDetailDialog extends DialogFragment {
         binding.tvChipPlace.setOnClickListener(v -> showPlacePopup(v));
     }
 
-    @Override public void onResume() {
+    @Override
+    public void onResume() {
         super.onResume();
-        if (binding != null) load();
+        if (binding == null) return;
+        if (lat == null || lng == null) {
+            fetchLocationAndLoad();
+        } else {
+            load();
+        }
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private void fetchLocationAndLoad() {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(requireContext(),
+                android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                && androidx.core.content.ContextCompat.checkSelfPermission(requireContext(),
+                android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            load();
+            return;
+        }
+        com.google.android.gms.location.LocationServices
+                .getFusedLocationProviderClient(requireContext())
+                .getLastLocation()
+                .addOnSuccessListener(loc -> {
+                    if (loc != null) {
+                        lat = loc.getLatitude();
+                        lng = loc.getLongitude();
+                    }
+                    if (binding != null) load();
+                })
+                .addOnFailureListener(e -> {
+                    if (binding != null) load();
+                });
     }
 
     @Override
@@ -243,10 +287,35 @@ public class GuestbookDetailDialog extends DialogFragment {
     }
 
     private void showError(String message) {
+        if (message != null && message.contains("현재 위치가 필요합니다")) {
+            message = "너무 멀어서 볼 수 없어요.";
+        }
         binding.progress.setVisibility(View.GONE);
-        binding.content.setVisibility(View.GONE);
         binding.tvError.setVisibility(View.VISIBLE);
         binding.tvError.setText(message);
+        boolean hasPlace = previewPlace != null && !previewPlace.isEmpty();
+        boolean hasDate = previewDate != null && !previewDate.isEmpty();
+
+        if (hasPlace || hasDate) {
+            binding.content.setVisibility(View.VISIBLE);
+
+            // 위치·날짜 칩만 표시
+            binding.tvChipPlace.setVisibility(hasPlace ? View.VISIBLE : View.GONE);
+            if (hasPlace) binding.tvChipPlace.setText(previewPlace);
+
+            binding.tvChipDate.setVisibility(hasDate ? View.VISIBLE : View.GONE);
+            if (hasDate) binding.tvChipDate.setText(formatDateShort(previewDate));
+
+            // 나머지 상세 요소는 숨김
+            binding.tvChipVis.setVisibility(View.GONE);
+            binding.tvFootprint.setVisibility(View.GONE);
+            ((View) binding.photoContainer.getParent()).setVisibility(View.GONE);
+            binding.tvContent.setVisibility(View.GONE);
+            binding.btnLike.setVisibility(View.GONE);
+            binding.ownerRow.setVisibility(View.GONE);
+        } else {
+            binding.content.setVisibility(View.GONE);
+        }
     }
 
     /** 카드 안쪽 너비에 맞춰 4:3 사진을 그립니다. 2장 이상이면 다음 사진이 살짝 보입니다. */
