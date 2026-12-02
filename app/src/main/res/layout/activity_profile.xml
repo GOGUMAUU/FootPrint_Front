@@ -36,21 +36,58 @@
                     android:layout_height="120dp"
                     android:layout_gravity="top"
                     android:background="@drawable/bg_fp_cover_scrim" />
-                <TextView
-                    android:id="@+id/coverEdit"
-                    android:fontFamily="@font/jua"
+                <!-- 편집 모드: 배경 전체를 살짝 어둡게 + 눌러서 변경 -->
+                <FrameLayout
+                    android:id="@+id/coverOverlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:background="#59000000"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:visibility="gone">
+                    <TextView
+                        android:fontFamily="@font/jua"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginBottom="24dp"
+                        android:text="배경 바꾸기"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp" />
+                </FrameLayout>
+                <LinearLayout
+                    android:id="@+id/coverActions"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="top|end"
                     android:layout_marginTop="12dp"
                     android:layout_marginEnd="12dp"
-                    android:background="@drawable/bg_fp_cover_chip"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="5dp"
-                    android:text="🖼 배경 변경"
-                    android:textColor="#5E4128"
-                    android:textSize="12sp"
-                    android:visibility="gone" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+                    <TextView
+                        android:id="@+id/editProfile"
+                        android:fontFamily="@font/jua"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:gravity="center"
+                        android:background="@drawable/bg_fp_cover_chip"
+                        android:paddingHorizontal="12dp"
+                        android:text="프로필 수정"
+                        android:textColor="#5E4128"
+                        android:textSize="12sp" />
+                    <TextView
+                        android:id="@+id/settings"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_marginStart="6dp"
+                        android:gravity="center"
+                        android:background="@drawable/bg_fp_cover_chip_round"
+                        android:contentDescription="@string/account_settings_title"
+                        android:text="⚙️"
+                        android:textSize="14sp" />
+                </LinearLayout>
                 <de.hdodenhof.circleimageview.CircleImageView
                     android:id="@+id/photo"
                     android:layout_width="120dp"
@@ -62,6 +99,22 @@
                     app:civ_border_color="#FFF6DE"
                     app:civ_circle_background_color="#FFFDF4"
                     android:contentDescription="@string/activity_profile_photo_content_description" />
+                <TextView
+                    android:id="@+id/photoOverlay"
+                    android:fontFamily="@font/jua"
+                    android:layout_width="112dp"
+                    android:layout_height="112dp"
+                    android:layout_marginTop="144dp"
+                    android:layout_gravity="center_horizontal"
+                    android:background="@drawable/bg_fp_dim_oval"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="사진 변경"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
             </FrameLayout>
             <TextView
             android:fontFamily="@font/jua"
@@ -82,6 +135,26 @@
                 android:textSize="26sp"
                 android:textColor="#2F7D46"
                 tools:text="@string/activity_profile_profile_name_text" />
+            <EditText
+                android:id="@+id/nickname"
+                android:fontFamily="@font/jua"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="180dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_fp_name_edit"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="6dp"
+                android:gravity="center"
+                android:hint="@string/activity_auth_nickname_label_text"
+                android:importantForAutofill="no"
+                android:inputType="textPersonName"
+                android:maxLines="1"
+                android:textColor="#2F7D46"
+                android:textColorHint="#B8A98F"
+                android:textSize="24sp"
+                android:visibility="gone" />
             <TextView
             android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/copyCode"
@@ -159,15 +232,6 @@
                 android:background="@drawable/bg_profile_card"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="8dp">
-                <androidx.appcompat.widget.SwitchCompat
-            android:fontFamily="@font/gowun_dodum"
-                    android:id="@+id/privateAccount"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:text="@string/activity_profile_private_account_text"
-                    android:textSize="17sp"
-                    android:textColor="#80684C"
-                    app:buttonTint="#2F7D46" />
                 <TextView
             android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/seeMap"
@@ -220,72 +284,6 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/activity_profile_block_text"
                 android:visibility="gone" />
-            <LinearLayout
-                android:id="@+id/editActions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/editProfile"
-                    style="@style/ProfileAction"
-                    android:background="@drawable/bg_fp_btn_green"
-                    android:textColor="#FFFFFF"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="4dp"
-                    android:text="@string/activity_profile_edit_profile_text"
-                    android:letterSpacing="0" />
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/settings"
-                    style="@style/ProfileAction"
-                    android:background="@drawable/bg_fp_btn_green"
-                    android:textColor="#FFFFFF"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="4dp"
-                    android:text="@string/account_settings_title"
-                    android:letterSpacing="0" />
-            </LinearLayout>
-            <LinearLayout
-                android:id="@+id/editSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="vertical"
-                android:background="@drawable/bg_profile_card"
-                android:padding="16dp"
-                android:visibility="gone">
-                <EditText
-            android:fontFamily="@font/gowun_dodum"
-                    android:id="@+id/nickname"
-                    style="@style/AuthInput"
-                    android:hint="@string/activity_auth_nickname_label_text"
-                    android:inputType="textPersonName" />
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/chooseImage"
-                    style="@style/ProfileSecondary"
-                    android:text="@string/activity_profile_choose_image_text" 
-                    android:layout_marginTop="12dp" />
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/deleteImage"
-                    style="@style/ProfileSecondary"
-                    android:text="@string/activity_profile_delete_image_text" 
-                    android:layout_marginTop="8dp" />
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/save"
-                    style="@style/ProfileAction"
-                    android:text="@string/activity_profile_save_text" 
-                    android:layout_marginTop="8dp" />
-            </LinearLayout>
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/logout"
-                style="@style/ProfileAction"
-                android:background="@drawable/bg_fp_btn_green"
-                android:layout_marginTop="12dp"
-                android:text="@string/activity_account_logout_text"
-                android:textColor="#FFFFFF"
-                android:letterSpacing="0" />
             <TextView
             android:fontFamily="@font/gowun_dodum"
                 android:id="@+id/error"

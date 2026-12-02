@@ -14,15 +14,20 @@ import com.example.footprint.viewmodel.UserViewModel;
 
 public final class UserProfileActivity extends AppCompatActivity {
     private UserViewModel model;
-    private boolean renderingProfile;
     private boolean saving;
+    private boolean editing;
+    private ActivityProfileBinding ui;
+    private final androidx.activity.OnBackPressedCallback exitEdit = new androidx.activity.OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() { setEditing(false); }
+    };
     private final ActivityResultLauncher<PickVisualMediaRequest> picker = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> { if (uri != null) model.upload(getApplication().getContentResolver(), uri); });
     private final ActivityResultLauncher<PickVisualMediaRequest> coverPicker = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> { if (uri != null) model.uploadCover(this, uri); });
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        ActivityProfileBinding binding = ActivityProfileBinding.inflate(getLayoutInflater()); setContentView(binding.getRoot());
+        ActivityProfileBinding binding = ActivityProfileBinding.inflate(getLayoutInflater()); setContentView(binding.getRoot()); ui = binding;
+        getOnBackPressedDispatcher().addCallback(this, exitEdit);
         // 배경 사진이 상태바 뒤까지 꽉 차게 (edge-to-edge), 상태바 아이콘은 흰색
         getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -31,9 +36,9 @@ public final class UserProfileActivity extends AppCompatActivity {
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
             androidx.core.graphics.Insets bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars());
             v.setPadding(bars.left, 0, bars.right, bars.bottom);
-            android.view.ViewGroup.MarginLayoutParams chip = (android.view.ViewGroup.MarginLayoutParams) binding.coverEdit.getLayoutParams();
+            android.view.ViewGroup.MarginLayoutParams chip = (android.view.ViewGroup.MarginLayoutParams) binding.coverActions.getLayoutParams();
             chip.topMargin = bars.top + (int) (8 * dp);
-            binding.coverEdit.setLayoutParams(chip);
+            binding.coverActions.setLayoutParams(chip);
             return insets;
         });
         model = new ViewModelProvider(this).get(UserViewModel.class);
@@ -50,14 +55,18 @@ public final class UserProfileActivity extends AppCompatActivity {
         }
         binding.settings.setVisibility(own ? View.VISIBLE : View.GONE);
         binding.seeMap.setVisibility(own ? View.GONE : View.VISIBLE);
-        for (View view : new View[]{binding.seeMapDivider,binding.requests,binding.requestsDivider,binding.blocks,binding.mapBubblePickDivider,binding.mapBubblePick,binding.editActions,binding.logout,binding.bottomNav}) view.setVisibility(own ? View.VISIBLE : View.GONE);
+        for (View view : new View[]{binding.requests,binding.requestsDivider,binding.blocks,binding.mapBubblePickDivider,binding.mapBubblePick,binding.coverActions,binding.bottomNav}) view.setVisibility(own ? View.VISIBLE : View.GONE);
         renderMapBubblePick(binding.mapBubblePick);
         binding.mapBubblePick.setOnClickListener(v -> showMapBubblePickDialog(binding.mapBubblePick));
-        binding.editProfile.setOnClickListener(v -> binding.editSection.setVisibility(binding.editSection.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
-        binding.logout.setOnClickListener(v -> com.example.footprint.security.Session.logout(this));
-        binding.privateAccount.setOnCheckedChangeListener((button, checked) -> {
-            if (renderingProfile || !own || model.profile.getValue() == null) return;
-            model.save(model.profile.getValue().nickname, checked);
+        // ✏️ 프로필 수정 → 편집 모드 (사진·배경 눌러서 변경, 이름은 제자리에서 수정) / ✅ 완료 → 저장
+        binding.editProfile.setOnClickListener(v -> {
+            if (!editing) { setEditing(true); return; }
+            com.example.footprint.data.model.UserProfile user = model.profile.getValue();
+            String name = binding.nickname.getText().toString().trim();
+            if (name.isEmpty()) { com.example.footprint.util.CuteToast.show(this, "이름을 입력해 주세요"); return; }
+            if (user == null || name.equals(user.nickname)) { setEditing(false); return; }
+            saving = true;
+            model.save(name, user.isPrivate);
         });
         binding.settings.setOnClickListener(v -> startActivity(new android.content.Intent(this, AccountSettingsActivity.class)));
         binding.follow.setVisibility(own ? View.GONE : View.VISIBLE);
@@ -77,21 +86,23 @@ public final class UserProfileActivity extends AppCompatActivity {
         });
         binding.title.setText((own ? "마이페이지" : "사용자 프로필") + (ProfileRepository.mock() ? " · Mock" : ""));
         binding.title.setVisibility(ProfileRepository.mock() || !own ? View.VISIBLE : View.GONE);
-        for (View view : new View[]{binding.nickname, binding.privateAccount, binding.chooseImage, binding.deleteImage, binding.save}) view.setVisibility(own ? View.VISIBLE : View.GONE);
+        binding.seeMapDivider.setVisibility(View.GONE);
         binding.copyCode.setOnClickListener(v -> {
             if (model.profile.getValue() == null || model.profile.getValue().friendCode == null) return;
             ((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("친구 코드", model.profile.getValue().friendCode));
             android.widget.Toast.makeText(this,"친구 코드를 복사했습니다.",android.widget.Toast.LENGTH_SHORT).show();
         });
-        binding.save.setOnClickListener(v -> {
-            saving = true;
-            model.save(binding.nickname.getText().toString(), binding.privateAccount.isChecked());
-        });
         binding.retry.setOnClickListener(v -> model.load(id));
-        binding.chooseImage.setOnClickListener(v -> picker.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build()));
-        binding.deleteImage.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(this).setMessage("프로필 사진을 삭제할까요?")
-                .setNegativeButton("취소", null).setPositiveButton("삭제", (d,w) -> model.deleteImage()).show());
-        binding.coverEdit.setVisibility(own ? View.VISIBLE : View.GONE);
+        binding.photoOverlay.setOnClickListener(v -> {
+            com.example.footprint.data.model.UserProfile user = model.profile.getValue();
+            boolean hasPhoto = user != null && user.profileImageUrl != null && !user.profileImageUrl.isEmpty();
+            Runnable pick = () -> picker.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
+            if (!hasPhoto) { pick.run(); return; }
+            new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("프로필 사진")
+                    .setItems(new String[]{"사진 변경", "사진 삭제"}, (d, which) -> {
+                        if (which == 0) pick.run(); else model.deleteImage();
+                    }).show();
+        });
         if (own) {
             View.OnClickListener coverMenu = v -> {
                 com.example.footprint.data.model.UserProfile user = model.profile.getValue();
@@ -103,15 +114,12 @@ public final class UserProfileActivity extends AppCompatActivity {
                             if (which == 0) pick.run(); else model.deleteCover();
                         }).show();
             };
-            binding.coverEdit.setOnClickListener(coverMenu);
-            binding.cover.setOnClickListener(coverMenu);
+            binding.coverOverlay.setOnClickListener(coverMenu);
         }
         model.profile.observe(this, user -> {
             binding.follow.setText(user.blockedByMe ? "차단 해제" : "PENDING".equals(user.outgoingFollowStatus) ? "요청 중 · 취소" : "ACCEPTED".equals(user.outgoingFollowStatus) ? "팔로잉 · 취소" : "팔로우");
             binding.block.setText(user.blockedByMe ? "차단 해제" : "사용자 차단");
-            renderingProfile = true;
-            binding.nickname.setText(user.nickname); binding.privateAccount.setChecked(user.isPrivate);
-            renderingProfile = false;
+            if (!editing) binding.nickname.setText(user.nickname);
             binding.profileName.setText(user.nickname);
             binding.copyCode.setText("친구 코드 " + (user.friendCode == null ? "—" : user.friendCode));
             binding.guestbookCount.setText(user.guestbookCount + "\n방명록");
@@ -160,23 +168,41 @@ public final class UserProfileActivity extends AppCompatActivity {
             boolean failed = message != null && !message.isEmpty();
             binding.error.setVisibility(failed ? View.VISIBLE : View.GONE);
             binding.retry.setVisibility(failed ? View.VISIBLE : View.GONE);
-            if (failed && model.profile.getValue() != null) {
-                renderingProfile = true; binding.privateAccount.setChecked(model.profile.getValue().isPrivate); renderingProfile = false;
-            }
         });
         model.busy.observe(this, busy -> {
-            for (View view : new View[]{binding.save,binding.chooseImage,binding.deleteImage,binding.coverEdit,binding.retry,binding.follow,binding.block,binding.privateAccount,binding.logout}) view.setEnabled(!busy);
+            for (View view : new View[]{binding.editProfile,binding.photoOverlay,binding.coverOverlay,binding.retry,binding.follow,binding.block}) view.setEnabled(!busy);
             if (!busy && saving) {
                 saving = false;
                 String err = model.error.getValue();
                 if (err == null || err.isEmpty()) {
-                    binding.editSection.setVisibility(View.GONE);
+                    setEditing(false);
                     model.load(getIntent().getLongExtra("userId", 0));
                     com.example.footprint.util.CuteToast.show(this, "프로필 저장 완료!");
                 }
             }
         });
         if (model.profile.getValue() == null) model.load(id);
+    }
+
+    /** 편집 모드 전환: 사진·배경 위 어두운 "눌러서 변경" 표시 + 이름 입력칸 */
+    private void setEditing(boolean on) {
+        editing = on;
+        exitEdit.setEnabled(on);
+        ui.coverOverlay.setVisibility(on ? View.VISIBLE : View.GONE);
+        ui.photoOverlay.setVisibility(on ? View.VISIBLE : View.GONE);
+        ui.nickname.setVisibility(on ? View.VISIBLE : View.GONE);
+        ui.profileName.setVisibility(on ? View.GONE : View.VISIBLE);
+        ui.settings.setVisibility(on ? View.GONE : View.VISIBLE);
+        ui.editProfile.setText(on ? "완료" : "프로필 수정");
+        android.view.inputmethod.InputMethodManager ime = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (on) {
+            com.example.footprint.data.model.UserProfile user = model.profile.getValue();
+            if (user != null) ui.nickname.setText(user.nickname);
+            ui.nickname.setSelection(ui.nickname.length());
+        } else {
+            ui.nickname.clearFocus();
+            ime.hideSoftInputFromWindow(ui.nickname.getWindowToken(), 0);
+        }
     }
 
     @Override

@@ -24,6 +24,25 @@ public final class AccountSettingsActivity extends AppCompatActivity {
             binding.error.setVisibility(message == null || message.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
         });
         model.busy.observe(this, busy -> { binding.changePassword.setEnabled(!busy); binding.deleteAccount.setEnabled(!busy); binding.logout.setEnabled(!busy); });
+        // 비공개 계정: 내 프로필을 불러와 스위치에 반영, 바꾸면 바로 저장 (실패 시 되돌림)
+        com.example.footprint.viewmodel.UserViewModel profile = new ViewModelProvider(this).get(com.example.footprint.viewmodel.UserViewModel.class);
+        boolean[] rendering = {false};
+        profile.profile.observe(this, user -> {
+            if (user == null) return;
+            rendering[0] = true; binding.privateAccount.setChecked(user.isPrivate); rendering[0] = false;
+        });
+        profile.busy.observe(this, busy -> binding.privateAccount.setEnabled(!busy && profile.profile.getValue() != null));
+        profile.error.observe(this, message -> {
+            if (message == null || message.isEmpty() || profile.profile.getValue() == null) return;
+            rendering[0] = true; binding.privateAccount.setChecked(profile.profile.getValue().isPrivate); rendering[0] = false;
+            com.example.footprint.util.CuteToast.show(this, "공개 범위를 바꾸지 못했어요");
+        });
+        binding.privateAccount.setOnCheckedChangeListener((button, checked) -> {
+            com.example.footprint.data.model.UserProfile user = profile.profile.getValue();
+            if (rendering[0] || user == null) return;
+            profile.save(user.nickname, checked);
+        });
+        if (profile.profile.getValue() == null) profile.load(0);
         model.completed.observe(this, completed -> { if (completed) { model.completed.setValue(false); Session.clear(this); Session.login(this); } });
     }
 }

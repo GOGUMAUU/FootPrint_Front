@@ -35,6 +35,34 @@
                 android:textSize="26sp"
                 android:textColor="#2F7D46" />
         </LinearLayout>
+        <!-- 계정 공개 범위 (마이페이지에서 이동) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_profile_card"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="8dp">
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/privateAccount"
+                android:fontFamily="@font/gowun_dodum"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="@string/activity_profile_private_account_text"
+                android:textSize="17sp"
+                android:textColor="#80684C"
+                android:enabled="false"
+                app:buttonTint="#2F7D46" />
+            <TextView
+                android:fontFamily="@font/gowun_dodum"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="켜면 내가 승인한 팔로워만 내 프로필과 방명록을 볼 수 있어요."
+                android:textSize="13sp"
+                android:textColor="#A08A6C" />
+        </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
