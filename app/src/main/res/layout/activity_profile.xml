@@ -142,6 +142,16 @@
                     android:background="#EAD9A8" />
                 <TextView
             android:fontFamily="@font/gowun_dodum"
+                    android:id="@+id/badges"
+                    style="@style/ProfileMenuRow"
+                    android:text="@string/activity_profile_badges_text"
+                    android:drawableStart="@drawable/ic_profile_star" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#EAD9A8" />
+                <TextView
+            android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/requests"
                     style="@style/ProfileMenuRow"
                     android:text="@string/activity_profile_requests_text"

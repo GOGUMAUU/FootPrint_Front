@@ -203,6 +203,10 @@ public interface ApiService {
     @GET("api/badges/my")
     Call<BadgeListResponse> getMyBadges();
 
+    // 특정 사용자(친구)가 획득한 배지 목록 조회
+    @GET("api/badges/user/{userId}")
+    Call<BadgeListResponse> getUserBadges(@Path("userId") long userId);
+
     @GET("api/guestbooks/me")
     Call<PageResponse<Guestbook>> getMyGuestbooks(
             @Query("period") String period,

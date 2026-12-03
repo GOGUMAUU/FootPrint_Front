@@ -100,6 +100,17 @@ public final class UserProfileActivity extends AppCompatActivity {
         });
         binding.guestbookCount.setOnClickListener(v -> binding.seeMap.performClick());
         binding.navMyMap.setOnClickListener(v -> binding.seeMap.performClick());
+        binding.badges.setOnClickListener(v -> {
+            com.example.footprint.data.model.UserProfile user = model.profile.getValue();
+            if (user == null || user.userId == null) return;
+
+            android.content.Intent intent = new android.content.Intent(this, MyBadgesActivity.class);
+            if (!own) {
+                intent.putExtra("userId", user.userId.longValue());
+                intent.putExtra("nickname", user.nickname);
+            }
+            startActivity(intent);
+        });
         binding.navMap.setOnClickListener(v -> startActivity(new android.content.Intent(this,com.example.footprint.MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)));
         binding.navFriends.setOnClickListener(v -> startActivity(new android.content.Intent(this,UserSearchActivity.class)));
         binding.navChallenges.setOnClickListener(v -> LocationConsent.request(this, () -> startActivity(new android.content.Intent(this,ChallengeActivity.class))));

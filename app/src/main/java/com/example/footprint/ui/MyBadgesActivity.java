@@ -29,6 +29,9 @@ public class MyBadgesActivity extends AppCompatActivity {
     private ActivityMyBadgesBinding binding;
     private BadgeAdapter badgeAdapter;
 
+    // 0이면 내 배지, 그 외에는 해당 사용자(친구)의 배지
+    private long targetUserId = 0;
+
     // 현재 획득한 배지 목록
     private final List<Badge> earnedBadges = new ArrayList<>();
 
@@ -54,17 +57,29 @@ public class MyBadgesActivity extends AppCompatActivity {
 
         binding.rvMyBadges.setAdapter(badgeAdapter);
 
+        // 친구 프로필에서 들어온 경우 해당 사용자의 ID와 닉네임을 전달받음
+        targetUserId = getIntent().getLongExtra("userId", 0);
+        String nickname = getIntent().getStringExtra("nickname");
+
+        if (targetUserId != 0 && nickname != null) {
+            binding.tvBadgeTitle.setText(nickname + "님의 배지");
+        }
+
         // 서버에서 획득한 배지 목록 불러오기
-        loadMyBadges();
+        loadBadges();
 
     }
 
-    // 서버에서 현재 사용자의 배지 목록 조회
-    private void loadMyBadges() {
+    // 서버에서 배지 목록 조회 (내 배지 또는 친구의 배지)
+    private void loadBadges() {
 
         ApiService apiService = ApiClient.get();
 
-        apiService.getMyBadges().enqueue(
+        Call<BadgeListResponse> call = (targetUserId == 0)
+                ? apiService.getMyBadges()
+                : apiService.getUserBadges(targetUserId);
+
+        call.enqueue(
                 new Callback<BadgeListResponse>() {
 
                     @Override
