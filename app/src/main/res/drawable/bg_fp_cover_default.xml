@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 배경 사진이 없을 때: 하늘 그라데이션 + 언덕 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#BFE6FF" android:endColor="#FFF6DE" />
+        </shape>
+    </item>
+    <item android:gravity="bottom|fill_horizontal" android:drawable="@drawable/bg_auth_hills" />
+</layer-list>

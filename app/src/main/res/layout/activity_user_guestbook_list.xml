@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFF6DE"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- 상단 헤더 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_fp_back"
+                android:contentDescription="뒤로가기"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_fp_back" />
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/jua"
+                android:text="작성한 방명록"
+                android:textColor="#2F7D46"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <!-- 1단계: 지역 카드 (2열) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerRegions"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="16dp" />
+
+        <!-- 2단계: 고른 지역 안에서의 정렬 -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupSort"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortLatest"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:fontFamily="@font/jua"
+                android:text="최신순"
+                android:textColor="@color/selector_chip_text"
+                app:chipBackgroundColor="@color/selector_chip_bg"
+                app:chipCornerRadius="999dp"
+                app:chipStrokeColor="@color/selector_chip_stroke"
+                app:chipStrokeWidth="1.5dp" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortLikes"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jua"
+                android:text="좋아요순"
+                android:textColor="@color/selector_chip_text"
+                app:chipBackgroundColor="@color/selector_chip_bg"
+                app:chipCornerRadius="999dp"
+                app:chipStrokeColor="@color/selector_chip_stroke"
+                app:chipStrokeWidth="1.5dp" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortFootprints"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jua"
+                android:text="발자국순"
+                android:textColor="@color/selector_chip_text"
+                app:chipBackgroundColor="@color/selector_chip_bg"
+                app:chipCornerRadius="999dp"
+                app:chipStrokeColor="@color/selector_chip_stroke"
+                app:chipStrokeWidth="1.5dp" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- 2단계: 고른 지역의 방명록 (그냥 쭉) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerGuestbooks"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="16dp"
+            tools:listitem="@layout/item_guestbook_list" />
+
+        <!-- 비어있을 때 안내 문구 -->
+        <TextView
+            android:id="@+id/tvEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/jua"
+            android:gravity="center"
+            android:text="아직 작성한 방명록이 없어요."
+            android:textColor="#80684C"
+            android:textSize="16sp"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

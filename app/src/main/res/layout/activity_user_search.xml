@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical">
         <TextView
-            android:fontFamily="@font/gowun_dodum"
+            android:fontFamily="@font/jua"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
@@ -54,12 +54,13 @@
             android:textColor="#2F7D46"
             android:textSize="18sp" />
         <androidx.appcompat.widget.AppCompatButton
+            android:fontFamily="@font/jua"
             android:id="@+id/copyCode"
             style="@style/ProfileAction"
             android:background="@drawable/bg_fp_btn_green"
             android:textColor="#FFFFFF"
             android:layout_width="wrap_content"
-            android:text="@string/activity_user_search_copy_code_text" />
+            android:text="공유" />
     </LinearLayout>
     <LinearLayout
         android:layout_width="match_parent"
@@ -82,6 +83,7 @@
             android:textColorHint="#A99985"
             android:textSize="15sp" />
         <androidx.appcompat.widget.AppCompatButton
+            android:fontFamily="@font/jua"
             android:id="@+id/btnSearch"
             style="@style/ProfileAction"
             android:background="@drawable/bg_fp_btn_green"
@@ -89,6 +91,54 @@
             android:layout_width="wrap_content"
             android:layout_marginStart="8dp"
             android:text="@string/activity_user_search_btn_search_text"
+            android:textSize="14sp" />
+    </LinearLayout>
+    <!-- 검색어가 없을 때: 내 친구 목록 제목 -->
+    <TextView
+        android:id="@+id/homeHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/jua"
+        android:paddingStart="20dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="2dp"
+        android:textColor="#2F7D46"
+        android:textSize="18sp"
+        android:visibility="gone" />
+    <!-- 친구가 아직 없을 때 -->
+    <LinearLayout
+        android:id="@+id/homeEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <ImageView
+            android:layout_width="84dp"
+            android:layout_height="84dp"
+            android:background="@drawable/bg_fp_avatar"
+            android:importantForAccessibility="no"
+            android:padding="12dp"
+            android:src="@drawable/mascot" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/jua"
+            android:text="아직 친구가 없어요"
+            android:textColor="#2F7D46"
+            android:textSize="19sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/gowun_dodum"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.15"
+            android:text="친구 코드를 공유하거나 위에서 검색해서\n첫 친구를 만들어 보세요 👣"
+            android:textColor="#80684C"
             android:textSize="14sp" />
     </LinearLayout>
     <TextView
@@ -112,8 +162,50 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
     <androidx.appcompat.widget.AppCompatButton
+        android:fontFamily="@font/jua"
         android:id="@+id/btnMore"
         style="@style/ProfileSecondary"
         android:text="@string/activity_user_search_btn_more_text"
         android:visibility="gone" />
+    <!-- 하단 탭 (지도·프로필과 같은 모양) -->
+    <LinearLayout
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginBottom="8dp"
+        android:padding="8dp"
+        android:background="@drawable/bg_profile_card"
+        android:orientation="horizontal">
+        <TextView
+            android:fontFamily="@font/jua"
+            android:id="@+id/navMap"
+            style="@style/ProfileNavItem"
+            android:text="@string/activity_profile_nav_map_text"
+            android:drawableTop="@drawable/ic_profile_pin" />
+        <TextView
+            android:fontFamily="@font/jua"
+            android:id="@+id/navMyMap"
+            style="@style/ProfileNavItem"
+            android:text="@string/my_map"
+            android:drawableTop="@drawable/ic_profile_flag" />
+        <TextView
+            android:fontFamily="@font/jua"
+            android:id="@+id/navFriends"
+            style="@style/ProfileNavItem"
+            android:text="@string/activity_profile_nav_friends_text"
+            android:drawableTop="@drawable/ic_profile_people" />
+        <TextView
+            android:fontFamily="@font/jua"
+            android:id="@+id/navChallenges"
+            style="@style/ProfileNavItem"
+            android:text="@string/activity_profile_nav_challenges_text"
+            android:drawableTop="@drawable/ic_profile_star" />
+        <TextView
+            android:fontFamily="@font/jua"
+            android:id="@+id/navProfile"
+            style="@style/ProfileNavItem"
+            android:text="@string/activity_profile_nav_profile_text"
+            android:drawableTop="@drawable/ic_profile_person" />
+    </LinearLayout>
 </LinearLayout>

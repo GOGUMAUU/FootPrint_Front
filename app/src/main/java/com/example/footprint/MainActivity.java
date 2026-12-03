@@ -7,6 +7,7 @@ import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -46,6 +47,11 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
 
     private ActivityMainBinding binding;
     private FootprintMapController map;
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (map != null) map.filterTouch(ev); // 주변 지도 반경 경계에서 드래그 멈춤
+        return super.dispatchTouchEvent(ev);
+    }
     private FusedLocationProviderClient fusedClient;
 
     private Location currentLocation;
@@ -69,18 +75,42 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
     private android.widget.Button profileButton;
 
     private com.example.footprint.data.model.MapFilterState filterState = new com.example.footprint.data.model.MapFilterState();
+    private boolean fabOpen;
 
+    private void setFabMenu(boolean open) {
+        fabOpen = open;
+        final View menu = findViewById(R.id.fabMenu);
+        findViewById(R.id.fabMain).animate().rotation(open ? 45f : 0f).setDuration(200).start();
+        if (open) {
+            menu.setAlpha(0f);
+            menu.setTranslationX(60f);
+            menu.setVisibility(View.VISIBLE);
+            menu.animate().alpha(1f).translationX(0f).setDuration(200).start();
+        } else {
+            menu.animate().alpha(0f).translationX(60f).setDuration(150)
+                    .withEndAction(() -> { if (!fabOpen) menu.setVisibility(View.GONE); }).start();
+        }
+    }
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        findViewById(R.id.fabMain).setOnClickListener(v -> setFabMenu(!fabOpen));
+        findViewById(R.id.fabChallenge).setOnClickListener(v -> {
+            setFabMenu(false);
+            findViewById(R.id.btnChallenges).performClick();
+        });
         fusedClient = LocationServices.getFusedLocationProviderClient(this);
 
         // ── 공통 지도 컴포넌트 ──
         map = new FootprintMapController(this, binding.mapView);
         map.setOnGuestbookClickListener(this::openGuestbook);
         map.setOnClusterClickListener(this::openBoard);
+        // 편지를 열었거나 글을 지웠으면 지도 다시 그림 (열린 편지는 지도에서 빠지고 편지함으로)
+        getSupportFragmentManager().setFragmentResultListener(
+                com.example.footprint.ui.GuestbookDetailDialog.RESULT_MAP_CHANGED, this,
+                (key, result) -> scheduleReloadForCamera());
         map.setOnCameraIdleListener((center, zoom) -> {
             // 코드로 옮긴 이동은 여기로 안 옴 → 사용자가 직접 움직인 것.
             // 내 위치에서 50m 넘게 떨어진 곳을 보고 있으면 더 이상 내 위치로 끌고 오지 않는다
@@ -95,7 +125,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
         map.start(() -> switchMode("nearby"));
 
         binding.fabCreate.setOnClickListener(v -> com.example.footprint.ui.LocationConsent.request(this, () -> startActivity(new Intent(this, CreateGuestbookActivity.class))));
-        binding.btnUsers.setOnClickListener(v -> startActivity(new Intent(this, UserSearchActivity.class)));
+        binding.btnUsers.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, UserSearchActivity.class));
         /*
         android.widget.Button accountButton = new android.widget.Button(this);
         accountButton.setText("로그아웃");
@@ -109,7 +139,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
         locationPolicyButton.setText("위치 동의 관리");
         */
         binding.btnMap.setOnClickListener(v -> switchMode("nearby"));
-        binding.btnProfile.setOnClickListener(v -> startActivity(new Intent(this, com.example.footprint.ui.UserProfileActivity.class)));
+        binding.btnProfile.setOnClickListener(v -> com.example.footprint.util.NavTabs.go(this, com.example.footprint.ui.UserProfileActivity.class));
         /*
         ((android.widget.LinearLayout) binding.btnUsers.getParent()).addView(locationPolicyButton);
         locationPolicyButton.setOnClickListener(v -> {
@@ -138,7 +168,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
                     }).show();
         });
          */
-        binding.btnChallenges.setOnClickListener(v -> com.example.footprint.ui.LocationConsent.request(this, () -> startActivity(new Intent(this, ChallengeActivity.class))));
+        binding.btnChallenges.setOnClickListener(v -> com.example.footprint.ui.LocationConsent.request(this, () -> com.example.footprint.util.NavTabs.go(this, ChallengeActivity.class)));
         binding.btnMyLocation.setOnClickListener(v -> goToMyLocation());
         binding.btnLetters.setOnClickListener(v -> com.example.footprint.ui.LetterBoxSheet.show(getSupportFragmentManager(),
                 currentLocation == null ? null : currentLocation.getLatitude(),
@@ -162,6 +192,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
             return insets;
         });
     }
+
 
     // ───────────────────────── 모드 ─────────────────────────
 
@@ -369,7 +400,8 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
                     currentLocation.getLongitude(),
                     zoom,
                     com.example.footprint.util.MapPrefs.pick(this),
-                    filterState.getPeriod()
+                    filterState.getPeriod(),
+                    filterState.lettersParam()
             );
             nearbyCall.enqueue(new Callback<>() {
                 @Override
@@ -400,7 +432,8 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
                     bounds[3],
                     filterState.getPeriod(),
                     filterState.getAgeGroup(),
-                    com.example.footprint.util.MapPrefs.pick(this)
+                    com.example.footprint.util.MapPrefs.pick(this),
+                    filterState.lettersParam()
             );
             boundsCall.enqueue(new Callback<>() {
                 @Override
@@ -434,7 +467,8 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
 
     /** 멀리서 본 클러스터 클릭(줌인)은 지도 컴포넌트가 처리하고, 여기로는 일반 방명록만 들어옴 */
     private void openGuestbook(Guestbook g) {
-        if ("nearby".equals(mode) && !g.isAccessible()) {
+        // 내가 보낸 편지는 거리와 상관없이 열어볼 수 있음
+        if ("nearby".equals(mode) && !g.isAccessible() && !g.isLetterSent()) {
             String distMsg = g.getDistanceMeter() != null
                     ? String.format(Locale.getDefault(), " (현재 거리: %.0fm)", g.getDistanceMeter())
                     : "";
@@ -464,6 +498,7 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
     @Override
     protected void onResume() {
         super.onResume();
+        if (fabOpen) setFabMenu(false);
         map.resume();
         if (map.isReady()) startLocationUpdates();
         refreshFollowDot();
@@ -481,6 +516,15 @@ public class MainActivity extends AppCompatActivity implements com.example.footp
     }
 
     @Override public void onLetterBoxClosed() { refreshLetterDot(); }
+
+    /** 다른 탭 화면에서 '지도' / '내 지도' 탭을 눌러 돌아왔을 때 */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String m = intent.getStringExtra(com.example.footprint.util.NavTabs.EXTRA_MAP_MODE);
+        if (m != null && map.isReady() && !m.equals(mode)) switchMode(m);
+    }
 
     /** 아직 안 열어 본 받은 편지가 있으면 편지함 버튼에 핑크 점 */
     private void refreshLetterDot() {

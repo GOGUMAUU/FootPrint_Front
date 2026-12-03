@@ -25,14 +25,15 @@
         android:orientation="vertical">
 
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/tvSearchPlaceName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="#287D46"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="15sp" />
 
         <TextView
+            android:fontFamily="@font/gowun_dodum"
             android:id="@+id/tvSearchPlaceAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -41,6 +42,7 @@
             android:textSize="12sp" />
 
         <TextView
+            android:fontFamily="@font/gowun_dodum"
             android:id="@+id/tvSearchPlaceCategory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -15,22 +15,65 @@
         android:background="@drawable/bg_pill_container" />
 
     <TextView
+        android:fontFamily="@font/jua"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/dialog_map_filter_text_view_text"
         android:textColor="#5C432D"
-        android:textSize="19sp"
-        android:textStyle="bold" />
+        android:textSize="19sp" />
+    <!-- 보기: 전체 / 편지만 -->
+    <TextView
+        android:fontFamily="@font/jua"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="6dp"
+        android:text="보기"
+        android:textColor="#5C432D"
+        android:textSize="14sp" />
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupKind"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:chipSpacingHorizontal="8dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+        <com.google.android.material.chip.Chip
+            android:fontFamily="@font/jua"
+            android:id="@+id/chipKindAll"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="전체"
+            android:textColor="@color/selector_chip_text"
+            app:chipBackgroundColor="@color/selector_chip_bg"
+            app:chipCornerRadius="999dp"
+            app:chipStrokeColor="@color/selector_chip_stroke"
+            app:chipStrokeWidth="1.5dp"/>
+        <com.google.android.material.chip.Chip
+            android:fontFamily="@font/jua"
+            android:id="@+id/chipKindLetters"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="편지만"
+            android:textColor="@color/selector_chip_text"
+            app:chipBackgroundColor="@color/selector_chip_bg"
+            app:chipCornerRadius="999dp"
+            app:chipStrokeColor="@color/selector_chip_stroke"
+            app:chipStrokeWidth="1.5dp"/>
+    </com.google.android.material.chip.ChipGroup>
     <!-- 기간 -->
     <TextView
+        android:fontFamily="@font/jua"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="6dp"
         android:text="@string/dialog_map_filter_text_view_text_3"
         android:textColor="#5C432D"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:textSize="14sp" />
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/chipGroupPeriod"
         android:layout_width="match_parent"
@@ -39,6 +82,7 @@
         app:selectionRequired="true"
         app:singleSelection="true">
         <com.google.android.material.chip.Chip
+            android:fontFamily="@font/jua"
             android:id="@+id/chipPeriodAll"
             style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
@@ -46,31 +90,30 @@
             android:checked="true"
             android:text="@string/activity_challenge_btn_filter_all_text"
             android:textColor="@color/selector_chip_text"
-            android:textStyle="bold"
             app:chipBackgroundColor="@color/selector_chip_bg"
             app:chipCornerRadius="999dp"
             app:chipStrokeColor="@color/selector_chip_stroke"
             app:chipStrokeWidth="1.5dp"/>
         <com.google.android.material.chip.Chip
+            android:fontFamily="@font/jua"
             android:id="@+id/chipPeriod7d"
             style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/dialog_map_filter_chip_period7d_text"
             android:textColor="@color/selector_chip_text"
-            android:textStyle="bold"
             app:chipBackgroundColor="@color/selector_chip_bg"
             app:chipCornerRadius="999dp"
             app:chipStrokeColor="@color/selector_chip_stroke"
             app:chipStrokeWidth="1.5dp"/>
         <com.google.android.material.chip.Chip
+            android:fontFamily="@font/jua"
             android:id="@+id/chipPeriod30d"
             style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/dialog_map_filter_chip_period30d_text"
             android:textColor="@color/selector_chip_text"
-            android:textStyle="bold"
             app:chipBackgroundColor="@color/selector_chip_bg"
             app:chipCornerRadius="999dp"
             app:chipStrokeColor="@color/selector_chip_stroke"
@@ -78,13 +121,13 @@
     </com.google.android.material.chip.ChipGroup>
     <!-- 연령대 -->
     <TextView
+        android:fontFamily="@font/jua"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:text="@string/dialog_map_filter_text_view_text_4"
         android:textColor="#5C432D"
         android:textSize="14sp"
-        android:textStyle="bold"
         android:visibility="gone" />
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/chipGroupAge"
@@ -95,6 +138,7 @@
         app:singleSelection="true"
         android:visibility="gone">
         <com.google.android.material.chip.Chip
+            android:fontFamily="@font/jua"
             android:id="@+id/chipAgeAll"
             style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
@@ -102,43 +146,42 @@
             android:checked="true"
             android:text="@string/activity_challenge_btn_filter_all_text"
             android:textColor="@color/selector_chip_text"
-            android:textStyle="bold"
             app:chipBackgroundColor="@color/selector_chip_bg"
             app:chipCornerRadius="999dp"
             app:chipStrokeColor="@color/selector_chip_stroke"
             app:chipStrokeWidth="1.5dp"/>
         <com.google.android.material.chip.Chip
+            android:fontFamily="@font/jua"
             android:id="@+id/chipAge10s"
             style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/dialog_map_filter_chip_age10s_text"
             android:textColor="@color/selector_chip_text"
-            android:textStyle="bold"
             app:chipBackgroundColor="@color/selector_chip_bg"
             app:chipCornerRadius="999dp"
             app:chipStrokeColor="@color/selector_chip_stroke"
             app:chipStrokeWidth="1.5dp"/>
         <com.google.android.material.chip.Chip
+            android:fontFamily="@font/jua"
             android:id="@+id/chipAge20s"
             style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/dialog_map_filter_chip_age20s_text"
             android:textColor="@color/selector_chip_text"
-            android:textStyle="bold"
             app:chipBackgroundColor="@color/selector_chip_bg"
             app:chipCornerRadius="999dp"
             app:chipStrokeColor="@color/selector_chip_stroke"
             app:chipStrokeWidth="1.5dp"/>
         <com.google.android.material.chip.Chip
+            android:fontFamily="@font/jua"
             android:id="@+id/chipAge30s"
             style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/dialog_map_filter_chip_age30s_text"
             android:textColor="@color/selector_chip_text"
-            android:textStyle="bold"
             app:chipBackgroundColor="@color/selector_chip_bg"
             app:chipCornerRadius="999dp"
             app:chipStrokeColor="@color/selector_chip_stroke"
@@ -153,11 +196,11 @@
         android:layout_marginTop="16dp"
         android:visibility="gone">
         <TextView
+            android:fontFamily="@font/jua"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/dialog_map_filter_text_view_text_5"
             android:textColor="#5C432D"
-            android:textStyle="bold"
             android:textSize="14sp" />
         <HorizontalScrollView
             android:layout_width="match_parent"
@@ -180,6 +223,7 @@
         android:layout_marginTop="24dp"
         android:orientation="horizontal">
         <Button
+            android:fontFamily="@font/jua"
             android:id="@+id/btnResetFilter"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
@@ -188,19 +232,18 @@
             android:layout_weight="1"
             android:text="@string/dialog_map_filter_btn_reset_filter_text"
             android:textColor="#5C432D"
-            android:textStyle="bold"
             app:backgroundTint="#FFFFFF"
             app:cornerRadius="999dp"
             app:strokeColor="#E6D5AC"
             app:strokeWidth="1.5dp"/>
         <Button
+            android:fontFamily="@font/jua"
             android:id="@+id/btnApplyFilter"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="2"
             android:text="@string/dialog_map_filter_btn_apply_filter_text"
             android:textColor="#FFFFFF"
-            android:textStyle="bold"
             app:backgroundTint="#2E6F3E"
             app:cornerRadius="999dp"/>
     </LinearLayout>

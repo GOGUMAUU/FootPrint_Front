@@ -105,6 +105,6 @@ public class LoginActivity extends AppCompatActivity {
             sb.append("■ ").append(it[1]).append(" (").append(p.version).append(")\n").append(p.content);
         }
         if (sb.length() == 0) { policies.load(); Toast.makeText(this, "약관을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.", Toast.LENGTH_SHORT).show(); return; }
-        new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("약관 전문").setMessage(sb.toString()).setPositiveButton("확인", null).show();
+        com.example.footprint.util.FpDialog.show(new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("약관 전문").setMessage(sb.toString()).setPositiveButton("확인", null));
     }
 }

@@ -292,7 +292,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="6dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="10dp"
         android:background="@drawable/bg_fp_btn_coral"
         android:fontFamily="@font/jua"
         android:minHeight="0dp"
@@ -302,5 +302,47 @@
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         android:textSize="19sp" />
+
+    <!-- 하단 탭 (지도·친구·마이페이지와 같은 모양) -->
+    <LinearLayout
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginBottom="8dp"
+        android:padding="8dp"
+        android:background="@drawable/bg_profile_card"
+        android:orientation="horizontal">
+        <TextView
+            android:fontFamily="@font/jua"
+            android:id="@+id/navMap"
+            style="@style/ProfileNavItem"
+            android:text="@string/activity_profile_nav_map_text"
+            android:drawableTop="@drawable/ic_profile_pin" />
+        <TextView
+            android:fontFamily="@font/jua"
+            android:id="@+id/navMyMap"
+            style="@style/ProfileNavItem"
+            android:text="@string/my_map"
+            android:drawableTop="@drawable/ic_profile_flag" />
+        <TextView
+            android:fontFamily="@font/jua"
+            android:id="@+id/navFriends"
+            style="@style/ProfileNavItem"
+            android:text="@string/activity_profile_nav_friends_text"
+            android:drawableTop="@drawable/ic_profile_people" />
+        <TextView
+            android:fontFamily="@font/jua"
+            android:id="@+id/navChallenges"
+            style="@style/ProfileNavItem"
+            android:text="@string/activity_profile_nav_challenges_text"
+            android:drawableTop="@drawable/ic_profile_star" />
+        <TextView
+            android:fontFamily="@font/jua"
+            android:id="@+id/navProfile"
+            style="@style/ProfileNavItem"
+            android:text="@string/activity_profile_nav_profile_text"
+            android:drawableTop="@drawable/ic_profile_person" />
+    </LinearLayout>
 
 </LinearLayout>

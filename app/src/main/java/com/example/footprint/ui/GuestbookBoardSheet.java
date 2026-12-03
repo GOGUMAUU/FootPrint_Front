@@ -201,7 +201,14 @@ public class GuestbookBoardSheet extends BottomSheetDialogFragment {
             Toast.makeText(requireContext(), "직접 가까이 가야 열어 볼 수 있어요." + more, Toast.LENGTH_SHORT).show();
             return;
         }
-        GuestbookDetailDialog.open(getParentFragmentManager(), g.getId(), lat, lng);
+        GuestbookDetailDialog.open(
+                getParentFragmentManager(),
+                g.getId(),
+                lat,
+                lng,
+                g.getLocationName(),
+                g.getCreatedAt()
+        );
     }
 
     // ───────────────────────── 어댑터 ─────────────────────────

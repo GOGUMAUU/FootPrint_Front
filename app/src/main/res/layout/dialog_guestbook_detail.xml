@@ -88,36 +88,37 @@
 
                     <TextView
                         android:id="@+id/tvChipPlace"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
                         android:background="@drawable/bg_fp_chip_place"
                         android:drawableStart="@drawable/ic_fp_place_blue"
-                        android:drawablePadding="6dp"
+                        android:drawablePadding="4dp"
                         android:ellipsize="end"
                         android:fontFamily="@font/gowun_dodum"
-                        android:maxWidth="150dp"
                         android:maxLines="1"
-                        android:paddingStart="12dp"
+                        android:paddingStart="10dp"
                         android:paddingTop="6dp"
-                        android:paddingEnd="12dp"
+                        android:paddingEnd="10dp"
                         android:paddingBottom="6dp"
                         android:textColor="#1F5F86"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvChipDate"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_fp_chip_date"
                         android:fontFamily="@font/gowun_dodum"
-                        android:paddingStart="12dp"
+                        android:maxLines="1"
+                        android:paddingStart="10dp"
                         android:paddingTop="6dp"
-                        android:paddingEnd="12dp"
+                        android:paddingEnd="10dp"
                         android:paddingBottom="6dp"
                         android:textColor="#7A4A0E"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvChipVis"
@@ -125,12 +126,13 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_fp_chip_vis"
                         android:fontFamily="@font/gowun_dodum"
-                        android:paddingStart="12dp"
+                        android:maxLines="1"
+                        android:paddingStart="10dp"
                         android:paddingTop="6dp"
-                        android:paddingEnd="12dp"
+                        android:paddingEnd="10dp"
                         android:paddingBottom="6dp"
                         android:textColor="#2F7A44"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <!-- 👣 다녀간 발자국 -->
@@ -153,12 +155,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
+                    android:fillViewport="true"
                     android:scrollbars="none">
 
                     <LinearLayout
                         android:id="@+id/photoContainer"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
                         android:orientation="horizontal" />
                 </HorizontalScrollView>
 
@@ -203,6 +207,7 @@
                         android:textSize="18sp" />
 
                     <TextView
+                        android:fontFamily="@font/gowun_dodum"
                         android:id="@+id/tvLikeCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

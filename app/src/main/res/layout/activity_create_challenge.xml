@@ -79,6 +79,7 @@
                 android:paddingBottom="24dp">
 
                 <TextView
+                    android:fontFamily="@font/gowun_dodum"
                     android:id="@+id/btnSelectBadge"
                     android:layout_width="104dp"
                     android:layout_height="104dp"
@@ -221,6 +222,7 @@
 
                     <!-- 접힌 상태에서 표시할 요약 정보 -->
                     <TextView
+                        android:fontFamily="@font/gowun_dodum"
                         android:id="@+id/tvFirstStepSummary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -281,6 +283,7 @@
                                 android:tint="#65836A" />
 
                             <TextView
+                                android:fontFamily="@font/gowun_dodum"
                                 android:id="@+id/tvFirstStepLocation"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -307,6 +310,7 @@
                             android:fontFamily="@font/jua" />
 
                         <TextView
+                            android:fontFamily="@font/gowun_dodum"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -346,6 +350,7 @@
                                 android:textSize="14sp" />
 
                             <TextView
+                                android:fontFamily="@font/gowun_dodum"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"

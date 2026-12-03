@@ -13,6 +13,7 @@ public class LetterSummary {
     public String createdAt;
     public boolean opened;
     public String openedAt;
+    public boolean hearted;     // 받은 사람이 "마음 보내기"를 눌렀는지
     public Double distanceMeter; // 받은 편지함에서 내 위치를 보냈을 때만
 
     public static class UnreadCount { public long count; }

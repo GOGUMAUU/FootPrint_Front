@@ -87,6 +87,10 @@ public class CreateGuestbookActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String[]> locationPermission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), result -> loadCurrentLocation(null));
     private static final int MAX_PHOTOS = 3;
+    public static final String EXTRA_PLACE_LAT = "placeLat";
+    public static final String EXTRA_PLACE_LNG = "placeLng";
+    public static final String EXTRA_PLACE_NAME = "placeName";
+    private boolean preApplied;
     private final List<Uri> photos = new ArrayList<>();
     private Uri cameraUri;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -161,6 +165,13 @@ public class CreateGuestbookActivity extends AppCompatActivity {
             letterRecipientName = b.getString(RecipientPickerSheet.RESULT_NAME);
             renderLetterRecipient();
         });
+        // 친구 화면의 '💌 편지' 버튼으로 들어온 경우: 받는 친구를 미리 골라 둔 채 편지 쓰기로 시작
+        long letterTo = getIntent().getLongExtra(EXTRA_LETTER_TO_ID, -1L);
+        if (letterTo > 0) {
+            letterRecipientId = letterTo;
+            letterRecipientName = getIntent().getStringExtra(EXTRA_LETTER_TO_NAME);
+            binding.rbLetter.setChecked(true);
+        }
         binding.btnBack.setOnClickListener(v -> finish());
         binding.etContent.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -247,7 +258,11 @@ public class CreateGuestbookActivity extends AppCompatActivity {
         if (!dir.exists()) dir.mkdirs();
         File file = new File(dir, "cam_" + System.currentTimeMillis() + ".jpg");
         cameraUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
-        takePhoto.launch(cameraUri);
+        try {
+            takePhoto.launch(cameraUri);
+        } catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(this, "카메라 앱을 찾을 수 없어요. 갤러리에서 골라 주세요.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void renderPhotos() {
@@ -391,6 +406,9 @@ public class CreateGuestbookActivity extends AppCompatActivity {
 
     // ───────────────────────── 💌 편지 ─────────────────────────
 
+    public static final String EXTRA_LETTER_TO_ID = "letter_to_id";
+    public static final String EXTRA_LETTER_TO_NAME = "letter_to_name";
+
     private boolean letterMode;
     @androidx.annotation.Nullable private Long letterRecipientId;
     @androidx.annotation.Nullable private String letterRecipientName;
@@ -451,6 +469,32 @@ public class CreateGuestbookActivity extends AppCompatActivity {
         }
     }
 
+    /** 상세 방명록의 '이 장소에 쓰기'로 들어오면 그 장소를 미리 선택해 둔다 */
+    private void applyPreselect() {
+        if (preApplied || !getIntent().hasExtra(EXTRA_PLACE_LAT)) return;
+        if (kakaoMap == null || labelLayer == null || currentLocation == null) return;
+        preApplied = true;
+        LatLng coord = LatLng.from(getIntent().getDoubleExtra(EXTRA_PLACE_LAT, 0),
+                getIntent().getDoubleExtra(EXTRA_PLACE_LNG, 0));
+        float meters = distanceTo(coord);
+        if (meters > AppConfig.CREATE_ALLOWED_RADIUS_METERS) {
+            Toast.makeText(this, (int) AppConfig.CREATE_ALLOWED_RADIUS_METERS
+                    + "m 안에서만 쓸 수 있어요. (지금 " + (int) meters + "m)", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        selected = coord;
+        if (selectedMarker != null) labelLayer.remove(selectedMarker);
+        selectedMarker = labelLayer.addLabel(LabelOptions.from("selected-point", coord)
+                .setStyles(LabelStyle.from(pinBitmap()).setAnchorPoint(0.5f, 1.0f)));
+        String name = getIntent().getStringExtra(EXTRA_PLACE_NAME);
+        selectedName = (name == null || name.isEmpty()) ? null : name;
+        binding.tvSelectedLocation.setText("선택 위치: "
+                + (selectedName != null ? selectedName
+                : String.format(Locale.KOREA, "%.5f, %.5f", coord.getLatitude(), coord.getLongitude()))
+                + " (내 위치에서 " + (int) meters + "m)");
+        kakaoMap.moveCamera(CameraUpdateFactory.newCenterPosition(coord, 16));
+    }
+
     private float distanceTo(LatLng p) {
         float[] r = new float[1];
         Location.distanceBetween(currentLocation.getLatitude(), currentLocation.getLongitude(), p.getLatitude(), p.getLongitude(), r);
@@ -493,6 +537,7 @@ public class CreateGuestbookActivity extends AppCompatActivity {
             cameraMoved = true;
             kakaoMap.moveCamera(CameraUpdateFactory.newCenterPosition(me, 16));
         }
+        applyPreselect();
     }
 
     @Override

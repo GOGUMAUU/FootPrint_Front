@@ -50,14 +50,19 @@
                 android:paddingVertical="6dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
                 android:text="@string/activity_relations_received_heading_text"
-                android:textSize="18sp"
-                android:textColor="#76583D" />
+                android:textSize="19sp"
+                android:textColor="#2F7A44" />
+            <include
+                android:id="@+id/emptyState"
+                layout="@layout/view_empty_state" />
             <TextView
                 android:id="@+id/error"
                 android:fontFamily="@font/gowun_dodum"
+                android:gravity="center"
+                android:paddingVertical="16dp"
                 android:paddingHorizontal="12dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -68,7 +73,11 @@
                 android:id="@+id/retry"
                 android:background="@drawable/bg_fp_btn_sky"
                 android:fontFamily="@font/jua"
-                android:layout_gravity="end"
+                android:textColor="#143F58"
+                android:paddingHorizontal="20dp"
+                android:paddingBottom="4dp"
+                android:stateListAnimator="@null"
+                android:layout_gravity="center_horizontal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/activity_relations_retry_text"

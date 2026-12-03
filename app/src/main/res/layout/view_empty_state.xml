@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 빈 목록 안내 카드: 마스코트 + 한 줄 제목 + 작은 설명 (동숲 톤) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="4dp"
+    android:background="@drawable/bg_fp_board_item"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="18dp"
+    android:visibility="gone">
+
+    <ImageView
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/bg_fp_avatar"
+        android:importantForAccessibility="no"
+        android:padding="8dp"
+        android:src="@drawable/mascot" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/emptyTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/jua"
+            android:textColor="#2F7A44"
+            android:textSize="17sp" />
+
+        <TextView
+            android:id="@+id/emptySub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:fontFamily="@font/gowun_dodum"
+            android:lineSpacingMultiplier="1.1"
+            android:textColor="#80684C"
+            android:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>

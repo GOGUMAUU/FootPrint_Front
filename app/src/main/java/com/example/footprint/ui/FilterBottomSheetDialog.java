@@ -95,6 +95,9 @@ public class FilterBottomSheetDialog extends BottomSheetDialogFragment {
     }
 
     private void restoreChipSelection() {
+        if (currentState.isLettersOnly()) binding.chipKindLetters.setChecked(true);
+        else binding.chipKindAll.setChecked(true);
+
         if ("7d".equals(currentState.getPeriod())) {
             binding.chipPeriod7d.setChecked(true);
         } else if ("30d".equals(currentState.getPeriod())) {
@@ -189,6 +192,7 @@ public class FilterBottomSheetDialog extends BottomSheetDialogFragment {
     }
 
     private void saveChipSelection() {
+        currentState.setLettersOnly(binding.chipGroupKind.getCheckedChipId() == R.id.chipKindLetters);
 
         int periodId = binding.chipGroupPeriod.getCheckedChipId();
         if (periodId == R.id.chipPeriod7d) currentState.setPeriod("7d");
