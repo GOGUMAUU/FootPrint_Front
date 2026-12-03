@@ -210,13 +210,13 @@
             </LinearLayout>
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/follow"
-                style="@style/ProfileAction"
+                style="@style/ProfileFollowAction"
                 android:layout_marginTop="14dp"
                 android:text="@string/activity_challenge_btn_filter_following_text"
                 android:visibility="gone" />
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/block"
-                style="@style/ProfileSecondary"
+                style="@style/ProfileBlockAction"
                 android:layout_marginTop="8dp"
                 android:text="@string/activity_profile_block_text"
                 android:visibility="gone" />
