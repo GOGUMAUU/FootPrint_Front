@@ -13,4 +13,12 @@
         <item name="android:textColor">#143F58</item>
         <item name="android:background">@drawable/bg_fp_btn_sky</item>
     </style>
+    <style name="ProfileFollowAction" parent="ProfileAction">
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:background">@drawable/bg_fp_btn_green</item>
+    </style>
+    <style name="ProfileBlockAction" parent="ProfileAction">
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:background">@drawable/bg_fp_btn_red</item>
+    </style>
 </resources>
