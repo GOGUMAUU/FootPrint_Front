@@ -25,14 +25,14 @@
             android:tint="#287D46" />
 
         <TextView
+            android:fontFamily="@font/jua"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
             android:text="챌린지 상세"
             android:textColor="#287D46"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:textSize="22sp" />
 
         <!-- 내가 만든 챌린지일 때만 표시 -->
         <TextView
@@ -87,6 +87,7 @@
                         android:scaleType="fitCenter" />
 
                     <TextView
+                        android:fontFamily="@font/gowun_dodum"
                         android:id="@+id/tvChallengeCategory"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -96,16 +97,17 @@
                         android:textSize="13sp" />
 
                     <TextView
+                        android:fontFamily="@font/jua"
                         android:id="@+id/tvChallengeTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:gravity="center"
                         android:textColor="#3D523E"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
+                        android:textSize="22sp" />
 
                     <TextView
+                        android:fontFamily="@font/gowun_dodum"
                         android:id="@+id/tvChallengeDescription"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -116,6 +118,7 @@
                         android:textSize="14sp" />
 
                     <TextView
+                        android:fontFamily="@font/jua"
                         android:id="@+id/tvCompletedBanner"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -126,7 +129,6 @@
                         android:text="🎉 달성한 챌린지예요!"
                         android:textColor="#287D46"
                         android:textSize="15sp"
-                        android:textStyle="bold"
                         android:visibility="gone" />
 
                     <!-- 진행률 -->
@@ -144,21 +146,21 @@
                             android:orientation="horizontal">
 
                             <TextView
+                                android:fontFamily="@font/jua"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="챌린지 진행률"
                                 android:textColor="#3D523E"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
+                                android:textSize="15sp" />
 
                             <TextView
+                                android:fontFamily="@font/jua"
                                 android:id="@+id/tvProgressText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textColor="#287D46"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
+                                android:textSize="15sp" />
 
                         </LinearLayout>
 
@@ -174,6 +176,7 @@
                             android:progressTint="#287D46" />
 
                         <TextView
+                            android:fontFamily="@font/gowun_dodum"
                             android:id="@+id/tvCompletedCount"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -185,15 +188,16 @@
 
                     <!-- 차수 목록 -->
                     <TextView
+                        android:fontFamily="@font/jua"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="24dp"
                         android:text="인증 장소"
                         android:textColor="#3D523E"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
+                        android:textSize="17sp" />
 
                     <TextView
+                        android:fontFamily="@font/gowun_dodum"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"

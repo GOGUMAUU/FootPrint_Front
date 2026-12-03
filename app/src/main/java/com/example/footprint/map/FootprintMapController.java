@@ -228,6 +228,50 @@ public class FootprintMapController {
 
     public void clearRadiusLimit() { limitCenter = null; }
 
+    // ── 드래그 벽: 경계에서 "바깥으로 끄는 손가락 움직임"만 지도에 안 넘겨줌 ──
+    // 카메라를 매 프레임 되돌리면 제스처와 싸워서 튀므로, 터치 좌표 자체를 보정한다.
+    private boolean wallTracking;
+    private float wallLastX, wallLastY, wallOffX, wallOffY;
+
+    /** Activity.dispatchTouchEvent 에서 지도 터치를 넘기기 전에 호출 */
+    public void filterTouch(@NonNull android.view.MotionEvent ev) {
+        int action = ev.getActionMasked();
+        if (action == android.view.MotionEvent.ACTION_DOWN) {
+            wallOffX = wallOffY = 0f;
+            wallLastX = ev.getX(); wallLastY = ev.getY();
+            android.graphics.Rect rect = new android.graphics.Rect();
+            wallTracking = limitCenter != null && kakaoMap != null
+                    && mapView.getGlobalVisibleRect(rect) && rect.contains((int) ev.getRawX(), (int) ev.getRawY());
+            return;
+        }
+        if (!wallTracking) return;
+
+        if (action == android.view.MotionEvent.ACTION_MOVE && ev.getPointerCount() == 1 && limitCenter != null) {
+            float dx = ev.getX() - wallLastX, dy = ev.getY() - wallLastY;
+            wallLastX = ev.getX(); wallLastY = ev.getY();
+            LatLng center = getCenter();
+            if (center != null) {
+                float[] r = new float[2];
+                Location.distanceBetween(limitCenter.getLatitude(), limitCenter.getLongitude(),
+                        center.getLatitude(), center.getLongitude(), r);
+                if (r[0] >= limitRadiusMeters) {
+                    // 바깥 방향 단위벡터 (동, 북)
+                    double b = Math.toRadians(r[1]);
+                    double ue = Math.sin(b), un = Math.cos(b);
+                    // 손가락을 (dx,dy) 끌면 지도 중심은 (동 -dx, 북 +dy) 쪽으로 이동
+                    double outward = -dx * ue + dy * un;
+                    if (outward > 0) {
+                        // 바깥 성분만 삭제 → 경계를 따라 미끄러지는 건 허용
+                        wallOffX += (float) (-outward * ue);
+                        wallOffY += (float) (outward * un);
+                    }
+                }
+            }
+        }
+        if (wallOffX != 0f || wallOffY != 0f) ev.offsetLocation(-wallOffX, -wallOffY);
+        if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) wallTracking = false;
+    }
+
     private void handleCameraIdle() {
         if (kakaoMap == null) return;
         if (SystemClock.elapsedRealtime() < suppressIdleUntilMs) return;
@@ -367,13 +411,13 @@ public class FootprintMapController {
 
             // 모양·텍스트가 같으면 캐시에서 즉시 꺼냄 (특히 💌 편지는 1번만 생성 후 전부 재사용)
             String cacheKey = isLetter
-                    ? "LETTER:" + shortText
+                    ? "LETTER:" + g.getClusterCount() + ":" + g.isLetterSent()
                     : "MARKER:" + isHighlight + ":" + shortText;
 
             Bitmap bitmap = bitmapCache.get(cacheKey);
             if (bitmap == null) {
                 bitmap = isLetter
-                        ? GuestbookMarkerRenderer.createLetterBitmap(context, shortText)
+                        ? GuestbookMarkerRenderer.createLetterBitmap(context, g.getClusterCount(), g.isLetterSent())
                         : GuestbookMarkerRenderer.createMarkerBitmap(context, shortText, isHighlight);
                 if (bitmap != null) {
                     bitmapCache.put(cacheKey, bitmap);

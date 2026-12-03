@@ -39,6 +39,13 @@ public final class GuestbookMarkerRenderer {
      * 다른 fp 버튼처럼 아래쪽에 살짝 두께감. 중심이 실제 좌표 → anchor (0.5, 0.5)
      */
     public static Bitmap createLetterBitmap(Context context, String ignored) {
+        return createLetterBitmap(context, 1, false);
+    }
+
+    /**
+     * count > 1 이면 같은 자리 편지 개수 뱃지, faded 면 내가 보낸 아직 안 읽힌 편지 (반투명)
+     */
+    public static Bitmap createLetterBitmap(Context context, int count, boolean faded) {
         float d = context.getResources().getDisplayMetrics().density;
         float size = 44 * d;          // 동그라미 지름
         float depth = 3 * d;          // 아래 두께감
@@ -49,6 +56,7 @@ public final class GuestbookMarkerRenderer {
 
         Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
+        if (faded) canvas.saveLayerAlpha(0, 0, w, h, 115); // 약 45% 불투명
         float cx = w / 2f;
         float cy = margin + size / 2f;
         float r = size / 2f - stroke / 2f;
@@ -72,6 +80,28 @@ public final class GuestbookMarkerRenderer {
         tp.setTextAlign(Paint.Align.CENTER);
         Paint.FontMetrics fm = tp.getFontMetrics();
         canvas.drawText("💌", cx, cy - (fm.ascent + fm.descent) / 2f, tp);
+
+        if (count > 1) {
+            // 같은 자리 편지 개수: 오른쪽 위 코랄 뱃지
+            float br = 9 * d;
+            float bx = cx + r * 0.72f, by = cy - r * 0.72f;
+            Paint badge = new Paint(Paint.ANTI_ALIAS_FLAG);
+            badge.setColor(0xFFE8705F);
+            canvas.drawCircle(bx, by, br, badge);
+            Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+            ring.setStyle(Paint.Style.STROKE);
+            ring.setStrokeWidth(1.5f * d);
+            ring.setColor(0xFFFFFFFF);
+            canvas.drawCircle(bx, by, br, ring);
+            TextPaint num = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            num.setColor(0xFFFFFFFF);
+            num.setTextSize(11 * d);
+            num.setFakeBoldText(true);
+            num.setTextAlign(Paint.Align.CENTER);
+            Paint.FontMetrics nm = num.getFontMetrics();
+            canvas.drawText(count > 9 ? "9+" : String.valueOf(count), bx, by - (nm.ascent + nm.descent) / 2f, num);
+        }
+        if (faded) canvas.restore();
         return bitmap;
     }
 

@@ -18,7 +18,15 @@ public class MapFilterState implements Serializable {
     public Long getSelectedUserId() { return selectedUserId; }
     public void setSelectedUserId(Long selectedUserId) { this.selectedUserId = selectedUserId; }
 
+    private boolean lettersOnly; // 편지만 보기 (내가 보낸 안 읽힌 편지도 흐리게)
+
+    public boolean isLettersOnly() { return lettersOnly; }
+    public void setLettersOnly(boolean lettersOnly) { this.lettersOnly = lettersOnly; }
+    /** 서버 쿼리용: 꺼져 있으면 파라미터 자체를 안 보냄 */
+    public Boolean lettersParam() { return lettersOnly ? Boolean.TRUE : null; }
+
     public void reset() {
+        this.lettersOnly = false;
         this.period = null;
         this.ageGroup = null;
     }

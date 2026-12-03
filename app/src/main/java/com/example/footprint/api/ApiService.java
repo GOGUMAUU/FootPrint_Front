@@ -52,7 +52,8 @@ public interface ApiService {
             @Query("longitude") double longitude,
             @Query("zoomLevel") int zoomLevel,
             @Query("pick") String pick,       // 묶음 대표 기준: recommended | popular | latest
-            @Query("period") String period);  // null | 7d | 30d
+            @Query("period") String period,   // null | 7d | 30d
+            @Query("letters") Boolean letters); // true = 편지만 (null 이면 안 보냄)
 
     @POST("api/maps/guestbooks/{guestbookId}/check-distance")
     Call<Void> checkDistance(@Path("guestbookId") String guestbookId,
@@ -69,7 +70,8 @@ public interface ApiService {
             @Query("eastLng") double eastLng,
             @Query("period") String period,
             @Query("ageGroup") String ageGroup,
-            @Query("pick") String pick);      // 묶음 대표 기준: recommended | popular | latest
+            @Query("pick") String pick,       // 묶음 대표 기준: recommended | popular | latest
+            @Query("letters") Boolean letters); // true = 편지만 (null 이면 안 보냄)
 
     /** 게시판: 클러스터에 묶인 방명록 목록. ids = clusterIds 콤마 구분 */
     @GET("api/maps/guestbooks/cluster")
