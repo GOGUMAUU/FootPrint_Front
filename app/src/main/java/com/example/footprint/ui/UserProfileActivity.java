@@ -28,6 +28,7 @@ public final class UserProfileActivity extends AppCompatActivity {
         super.onCreate(state);
         ActivityProfileBinding binding = ActivityProfileBinding.inflate(getLayoutInflater()); setContentView(binding.getRoot()); ui = binding;
         getOnBackPressedDispatcher().addCallback(this, exitEdit);
+        binding.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         // 배경 사진이 상태바 뒤까지 꽉 차게 (edge-to-edge), 상태바 아이콘은 흰색
         getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -39,6 +40,9 @@ public final class UserProfileActivity extends AppCompatActivity {
             android.view.ViewGroup.MarginLayoutParams chip = (android.view.ViewGroup.MarginLayoutParams) binding.coverActions.getLayoutParams();
             chip.topMargin = bars.top + (int) (8 * dp);
             binding.coverActions.setLayoutParams(chip);
+            android.view.ViewGroup.MarginLayoutParams back = (android.view.ViewGroup.MarginLayoutParams) binding.back.getLayoutParams();
+            back.topMargin = bars.top + (int) (8 * dp);
+            binding.back.setLayoutParams(back);
             return insets;
         });
         model = new ViewModelProvider(this).get(UserViewModel.class);

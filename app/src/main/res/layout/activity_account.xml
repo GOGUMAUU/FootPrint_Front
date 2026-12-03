@@ -157,20 +157,18 @@
             <androidx.appcompat.widget.AppCompatButton
                 android:fontFamily="@font/jua"
                 android:id="@+id/logout"
-                style="@style/ProfileSecondary"
+                style="@style/ProfileFollowAction"
                 android:layout_height="52dp"
                 android:text="@string/activity_account_logout_text"
                 android:letterSpacing="0" />
             <androidx.appcompat.widget.AppCompatButton
                 android:fontFamily="@font/jua"
                 android:id="@+id/deleteAccount"
-                style="@style/ProfileSecondary"
+                style="@style/ProfileFollowAction"
                 android:layout_height="52dp"
                 android:layout_marginTop="12dp"
                 android:text="@string/activity_account_delete_account_text"
-                android:textColor="#A65540"
-                android:letterSpacing="0"
-                app:strokeColor="#E4BEA9" />
+                android:letterSpacing="0" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
