@@ -172,7 +172,16 @@ public class CreateGuestbookActivity extends AppCompatActivity {
             letterRecipientName = getIntent().getStringExtra(EXTRA_LETTER_TO_NAME);
             binding.rbLetter.setChecked(true);
         }
-        binding.btnBack.setOnClickListener(v -> finish());
+        binding.btnBack.setOnClickListener(v -> { if (!pickMode) setPickMode(true); else finish(); });
+        binding.btnPickPlace.setOnClickListener(v -> {
+            if (selected == null) {
+                Toast.makeText(this, "지도에서 장소를 먼저 골라 주세요.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            setPickMode(false);
+        });
+        binding.btnRepick.setOnClickListener(v -> setPickMode(true));
+        setPickMode(true);
         binding.etContent.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
@@ -191,6 +200,7 @@ public class CreateGuestbookActivity extends AppCompatActivity {
         showMyLocationOnMap();
 
         map.setOnMapClickListener((clickedMap, coord, screenPoint, poi) -> {
+            if (!pickMode) return; // 작성 중에는 장소 고정
             if (currentLocation == null) {
                 Toast.makeText(this, "내 위치를 확인하는 중이에요. 잠시 후 다시 눌러주세요.", Toast.LENGTH_SHORT).show();
                 requestLocation();
@@ -265,10 +275,37 @@ public class CreateGuestbookActivity extends AppCompatActivity {
         }
     }
 
+    private void showPhotoPreview(Uri uri) {
+        float d = getResources().getDisplayMetrics().density;
+        final android.app.Dialog dlg = new android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xF0302418);
+        ImageView big = new ImageView(this);
+        big.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int pad = (int) (16 * d);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        lp.setMargins(pad, pad * 3, pad, pad * 3);
+        root.addView(big, lp);
+        ImageView x = new ImageView(this);
+        x.setImageResource(R.drawable.ic_fp_x_white);
+        x.setBackgroundResource(R.drawable.bg_fp_remove);
+        x.setScaleType(ImageView.ScaleType.CENTER);
+        x.setContentDescription("닫기");
+        FrameLayout.LayoutParams xLp = new FrameLayout.LayoutParams(
+                (int) (40 * d), (int) (40 * d), Gravity.TOP | Gravity.END);
+        xLp.setMargins(0, (int) (48 * d), (int) (20 * d), 0);
+        root.addView(x, xLp);
+        Glide.with(this).load(uri).into(big);
+        root.setOnClickListener(v -> dlg.dismiss());
+        dlg.setContentView(root);
+        dlg.show();
+    }
+
     private void renderPhotos() {
         binding.photoContainer.removeAllViews();
         float d = getResources().getDisplayMetrics().density;
-        int size = (int) (78 * d);
+        int size = photoSizePx > 0 ? photoSizePx : (int) (78 * d);
         int frame = (int) (3 * d);
         for (Uri uri : photos) {
             FrameLayout cell = new FrameLayout(this);
@@ -284,6 +321,7 @@ public class CreateGuestbookActivity extends AppCompatActivity {
                     .transform(new CenterCrop(), new RoundedCorners((int) (17 * d)))
                     .into(img);
             cell.addView(img, new FrameLayout.LayoutParams(size, size));
+            img.setOnClickListener(v -> showPhotoPreview(uri));
 
             ImageView x = new ImageView(this);
             x.setImageResource(R.drawable.ic_fp_x_white);
@@ -430,6 +468,40 @@ public class CreateGuestbookActivity extends AppCompatActivity {
         binding.btnPickRecipient.setText(picked ? "바꾸기" : "친구 고르기");
     }
 
+    private boolean pickMode = true;
+    private int photoSizePx;
+
+    /** true: 지도에서 장소 고르는 화면 / false: 방명록 작성 카드 */
+    private void setPickMode(boolean pick) {
+        pickMode = pick;
+        binding.writeSection.setVisibility(pick ? View.GONE : View.VISIBLE);
+        binding.btnPickPlace.setVisibility(pick ? View.VISIBLE : View.GONE);
+        final LinearLayout.LayoutParams mlp = (LinearLayout.LayoutParams) binding.mapFrame.getLayoutParams();
+        if (pick) {
+            mlp.height = 0;
+            mlp.weight = 1f;
+            photoSizePx = 0;
+            binding.mapFrame.setLayoutParams(mlp);
+        } else if (mlp.weight > 0f) {
+            binding.mapFrame.getViewTreeObserver().addOnGlobalLayoutListener(
+                    new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                        @Override public void onGlobalLayout() {
+                            binding.mapFrame.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                            int h = binding.mapFrame.getHeight();
+                            if (pickMode || h <= 0 || mlp.weight == 0f) return;
+                            mlp.height = (int) (h * 0.75f);
+                            mlp.weight = 0f;
+                            float dd = getResources().getDisplayMetrics().density;
+                            int freed = h - mlp.height;
+                            int fit3 = (int) ((getResources().getDisplayMetrics().widthPixels - 52 * dd) / 3f);
+                            photoSizePx = Math.max((int) (78 * dd), Math.min((int) (78 * dd) + freed, fit3));
+                            renderPhotos();
+                            binding.mapFrame.setLayoutParams(mlp);
+                        }
+                    });
+        }
+    }
+
     private void setSaving(boolean s) {
         saving = s;
         binding.btnSave.setEnabled(!s);
@@ -493,6 +565,7 @@ public class CreateGuestbookActivity extends AppCompatActivity {
                 : String.format(Locale.KOREA, "%.5f, %.5f", coord.getLatitude(), coord.getLongitude()))
                 + " (내 위치에서 " + (int) meters + "m)");
         kakaoMap.moveCamera(CameraUpdateFactory.newCenterPosition(coord, 16));
+        setPickMode(false); // 상세의 '이 장소에 쓰기'는 바로 작성 카드로
     }
 
     private float distanceTo(LatLng p) {

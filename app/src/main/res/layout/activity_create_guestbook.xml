@@ -41,6 +41,7 @@
         android:layout_height="0dp"
         android:layout_marginTop="10dp"
         android:layout_weight="1"
+        android:id="@+id/mapFrame"
         android:background="@drawable/bg_fp_map_frame"
         android:minHeight="150dp"
         android:paddingStart="3dp"
@@ -78,6 +79,43 @@
         android:text="선택된 위치 없음"
         android:textColor="#5E4128"
         android:textSize="16sp" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnPickPlace"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_fp_btn_coral"
+        android:fontFamily="@font/jua"
+        android:minHeight="0dp"
+        android:paddingBottom="5dp"
+        android:stateListAnimator="@null"
+        android:text="장소 선택하기"
+        android:textAllCaps="false"
+        android:textColor="#4A2A1A"
+        android:textSize="21sp" />
+
+    <LinearLayout
+        android:id="@+id/writeSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnRepick"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_fp_btn_sky"
+            android:fontFamily="@font/jua"
+            android:minHeight="0dp"
+            android:paddingBottom="4dp"
+            android:stateListAnimator="@null"
+            android:text="장소 다시 선택하기"
+            android:textAllCaps="false"
+            android:textColor="#143F58"
+            android:textSize="16sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -335,6 +373,7 @@
         android:textAllCaps="false"
         android:textColor="#4A2A1A"
         android:textSize="21sp" />
+        </LinearLayout>
     </LinearLayout>
 
 </FrameLayout>
