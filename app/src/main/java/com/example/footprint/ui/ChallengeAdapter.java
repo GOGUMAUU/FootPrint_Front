@@ -100,8 +100,20 @@ public class ChallengeAdapter
                 ? total
                 : Math.min(challenge.completedSteps, total);
 
-        b.progressChallenge.setProgress(done * 100 / total);
-        b.tvProgressPercent.setText(done + "/" + total);
+        if (challenge.isDuo) {
+            // 듀오 챌린지는 나 혼자 다 해도 파트너가 끝나야 100%:
+            // 내 진행률의 절반 + (파트너 완료 시 나머지 절반)으로 표시
+            int myPercent = done * 100 / total;
+            int duoPercent = Math.min(
+                    100,
+                    (challenge.duoPartnerCompleted ? 50 : 0) + myPercent / 2
+            );
+            b.progressChallenge.setProgress(duoPercent);
+            b.tvProgressPercent.setText(done + "/" + total + " (듀오 " + duoPercent + "%)");
+        } else {
+            b.progressChallenge.setProgress(done * 100 / total);
+            b.tvProgressPercent.setText(done + "/" + total);
+        }
 
         // 달성 인원
         b.tvChallengeCompletedCount.setText(

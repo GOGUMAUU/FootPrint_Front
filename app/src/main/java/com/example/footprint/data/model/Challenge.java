@@ -33,4 +33,8 @@ public class Challenge {
     // 전체 차수 / 내가 인증한 차수
     public int totalSteps = 1;
     public int completedSteps;
+
+    // 듀오 챌린지 여부 및 파트너 완료 여부 (목록 진행률을 50%로 보정하기 위함)
+    public boolean isDuo;
+    public boolean duoPartnerCompleted;
 }

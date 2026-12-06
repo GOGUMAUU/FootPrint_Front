@@ -12,6 +12,7 @@ import com.bumptech.glide.Glide;
 import com.example.footprint.R;
 import com.example.footprint.api.ApiClient;
 import com.example.footprint.data.model.ChallengeDetail;
+import com.example.footprint.data.model.DuoStatus;
 import com.example.footprint.data.model.StepGuestbookCandidates;
 import com.example.footprint.data.model.StepVerifyResult;
 import com.example.footprint.databinding.ActivityChallengeDetailBinding;
@@ -25,6 +26,7 @@ import com.google.gson.JsonObject;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -43,6 +45,19 @@ public class ChallengeDetailActivity extends AppCompatActivity {
     // 달성 팝업에 표시할 챌린지 제목
     private String currentTitle = "";
 
+    // 내가 이미 완료한 챌린지인지 (듀오 초대 가능 여부 판단용)
+    private boolean challengeCompletedByMe = false;
+
+    // 이번 상세 화면의 듀오 진행 상태 (인증 전 확인용으로 보관)
+    private DuoStatus duoStatus;
+
+    // 전체/완료 차수 수 (마지막 차수 인증인지 판단용)
+    private int totalStepsCount;
+    private int completedStepsCount;
+
+    // 듀오 보정 전, 내 개인 진행률(%) (듀오 진행률 계산용으로 보관)
+    private int myProgressPercent;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -52,6 +67,16 @@ public class ChallengeDetailActivity extends AppCompatActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnDeleteChallenge.setOnClickListener(v -> confirmDelete());
+
+        // 듀오 초대 대상 선택 결과 수신
+        getSupportFragmentManager().setFragmentResultListener(
+                RecipientPickerSheet.RESULT_KEY,
+                this,
+                (requestKey, bundle) -> sendDuoInvite(
+                        bundle.getLong(RecipientPickerSheet.RESULT_ID),
+                        bundle.getString(RecipientPickerSheet.RESULT_NAME)
+                )
+        );
 
         // 목록 화면에서 String으로 전달됨
         String idExtra = getIntent().getStringExtra("challengeId");
@@ -153,6 +178,11 @@ public class ChallengeDetailActivity extends AppCompatActivity {
         binding.tvCompletedBanner.setVisibility(
                 detail.isCompleted ? View.VISIBLE : View.GONE
         );
+        binding.tvCompletedBanner.setText("🎉 달성한 챌린지예요!");
+
+        totalStepsCount = detail.totalSteps;
+        completedStepsCount = detail.completedSteps;
+        myProgressPercent = detail.progressPercent;
 
         binding.tvProgressText.setText(
                 detail.completedSteps + " / " + detail.totalSteps
@@ -164,6 +194,9 @@ public class ChallengeDetailActivity extends AppCompatActivity {
         binding.tvCompletedCount.setText(
                 detail.completedCount + "명이 달성했어요"
         );
+
+        challengeCompletedByMe = detail.isCompleted;
+        loadDuoStatus();
 
         renderSteps(detail);
     }
@@ -354,6 +387,29 @@ public class ChallengeDetailActivity extends AppCompatActivity {
             ChallengeDetail.Step step,
             StepGuestbookCandidates.Candidate candidate
     ) {
+        // 이번 인증으로 챌린지가 끝나는데, 아직 응답 없는 듀오 초대를 내가 보낸 상태라면
+        // 그대로 두면 혼자 배지를 받아버리니 먼저 확인을 받는다.
+        boolean wouldComplete = totalStepsCount > 0
+                && completedStepsCount + 1 >= totalStepsCount;
+
+        if (wouldComplete && duoStatus != null
+                && "PENDING_SENT".equals(duoStatus.state)) {
+
+            ChallengeDialogs.confirm(
+                    this,
+                    "듀오 챌린지 신청 중이에요",
+                    safe(duoStatus.partnerNickname)
+                            + "님에게 보낸 듀오 초대가 취소돼요.\n"
+                            + "취소하고 인증할까요?",
+                    "취소하고 인증",
+                    true,
+                    () -> cancelDuoInviteThenVerify(
+                            step, candidate, duoStatus.inviteId
+                    )
+            );
+            return;
+        }
+
         ChallengeDialogs.confirm(
                 this,
                 "이 방명록으로 인증할까요?",
@@ -362,6 +418,37 @@ public class ChallengeDetailActivity extends AppCompatActivity {
                 false,
                 () -> verify(step, candidate.guestbookId)
         );
+    }
+
+    // 듀오 초대를 취소한 뒤 인증 진행 (취소 요청이 실패해도 사용자 의도대로 인증은 진행)
+    private void cancelDuoInviteThenVerify(
+            ChallengeDetail.Step step,
+            StepGuestbookCandidates.Candidate candidate,
+            Long inviteId
+    ) {
+        if (inviteId == null) {
+            verify(step, candidate.guestbookId);
+            return;
+        }
+
+        ApiClient.get().cancelDuoInvite(inviteId).enqueue(new Callback<Void>() {
+
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                verify(step, candidate.guestbookId);
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                verify(step, candidate.guestbookId);
+            }
+        });
     }
 
     // 방명록으로 차수 인증
@@ -398,8 +485,21 @@ public class ChallengeDetailActivity extends AppCompatActivity {
 
                 StepVerifyResult result = response.body();
 
-                if (result.challengeCompleted) {
+                // 듀오 챌린지는 "좋아요" 확인 버튼이 있는 일반 배지 팝업 대신,
+                // 챌린지 목록 화면에서 뜨는 듀오 전용 축하 팝업으로 안내함
+                // (그렇지 않으면 두 번째로 완료한 사람에게 팝업이 중복으로 떠버림)
+                boolean isDuoChallenge = duoStatus != null
+                        && "ACCEPTED".equals(duoStatus.state);
+
+                if (result.challengeCompleted && !isDuoChallenge) {
                     showBadgeDialog(result.badgeIconUrl);
+                } else if (result.challengeCompleted) {
+                    showToast(
+                            duoStatus.partnerCompleted
+                                    ? "🎉 듀오 챌린지 성공! 챌린지 목록에서 확인해 보세요."
+                                    : safe(duoStatus.partnerNickname)
+                                    + "님이 완료하면 함께 배지를 받아요!"
+                    );
                 } else {
                     showToast("인증 완료! (" + result.completedSteps
                             + "/" + result.totalSteps + ")");
@@ -437,6 +537,232 @@ public class ChallengeDetailActivity extends AppCompatActivity {
         view.btnCompleteOk.setOnClickListener(v -> dialog.dismiss());
 
         dialog.show();
+    }
+
+    // ===== 듀오 챌린지 =====
+
+    // 상세 화면용 듀오 진행 상태 조회
+    private void loadDuoStatus() {
+
+        ApiClient.get().getDuoStatus(challengeId).enqueue(new Callback<DuoStatus>() {
+
+            @Override
+            public void onResponse(Call<DuoStatus> call, Response<DuoStatus> response) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (response.isSuccessful() && response.body() != null) {
+                    renderDuo(response.body());
+                } else {
+                    binding.layoutDuo.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<DuoStatus> call, Throwable t) {
+                // 듀오 상태는 보조 정보라 실패해도 조용히 넘어감
+            }
+        });
+    }
+
+    private void renderDuo(DuoStatus status) {
+
+        duoStatus = status;
+
+        if (status == null || status.state == null) {
+            binding.layoutDuo.setVisibility(View.GONE);
+            return;
+        }
+
+        binding.btnDuoPrimary.setVisibility(View.VISIBLE);
+        binding.btnDuoSecondary.setVisibility(View.GONE);
+
+        switch (status.state) {
+
+            case "NONE":
+                if (challengeCompletedByMe) {
+                    binding.layoutDuo.setVisibility(View.GONE);
+                    return;
+                }
+                binding.layoutDuo.setVisibility(View.VISIBLE);
+                binding.tvDuoMessage.setText(
+                        "맞팔로우한 친구를 초대해서 같이 깨 보세요!\n"
+                                + "둘 다 완료하면 특별한 배지를 받아요."
+                );
+                binding.btnDuoPrimary.setText("친구와 함께하기");
+                binding.btnDuoPrimary.setOnClickListener(v -> openInvitePicker());
+                break;
+
+            case "PENDING_SENT":
+                binding.layoutDuo.setVisibility(View.VISIBLE);
+                binding.tvDuoMessage.setText(
+                        safe(status.partnerNickname)
+                                + "님에게 초대를 보냈어요.\n응답을 기다리는 중이에요."
+                );
+                binding.btnDuoPrimary.setText("초대 취소");
+                binding.btnDuoPrimary.setOnClickListener(
+                        v -> cancelDuoInvite(status.inviteId)
+                );
+                break;
+
+            case "PENDING_RECEIVED":
+                binding.layoutDuo.setVisibility(View.VISIBLE);
+                binding.tvDuoMessage.setText(
+                        safe(status.partnerNickname)
+                                + "님이 이 챌린지를 같이 하자고 초대했어요!"
+                );
+                binding.btnDuoPrimary.setText("수락");
+                binding.btnDuoPrimary.setOnClickListener(
+                        v -> respondDuoInvite(status.inviteId, true)
+                );
+                binding.btnDuoSecondary.setVisibility(View.VISIBLE);
+                binding.btnDuoSecondary.setOnClickListener(
+                        v -> respondDuoInvite(status.inviteId, false)
+                );
+                break;
+
+            case "ACCEPTED":
+                binding.layoutDuo.setVisibility(View.VISIBLE);
+                binding.btnDuoPrimary.setVisibility(View.GONE);
+                binding.tvDuoMessage.setText(
+                        status.partnerCompleted
+                                ? safe(status.partnerNickname)
+                                + "님도 완료했어요! 🎉 함께 배지를 받았어요."
+                                : safe(status.partnerNickname)
+                                + "님과 함께 진행 중이에요.\n"
+                                + "둘 다 완료하면 특별한 배지를 받아요."
+                );
+
+                // 듀오 챌린지는 나 혼자 다 해도 파트너가 끝나야 100%:
+                // 내 진행률의 절반 + (파트너 완료 시 나머지 절반)으로 표시
+                int duoPercent = Math.min(
+                        100,
+                        (status.partnerCompleted ? 50 : 0) + myProgressPercent / 2
+                );
+                binding.tvProgressText.setText(
+                        completedStepsCount + " / " + totalStepsCount
+                                + " (듀오 " + duoPercent + "%)"
+                );
+                binding.progressChallenge.setProgress(duoPercent);
+
+                // 내가 이미 완료했다면, 상단 배너도 파트너 상태에 맞게 바꿔줌
+                if (challengeCompletedByMe) {
+                    binding.tvCompletedBanner.setVisibility(View.VISIBLE);
+                    binding.tvCompletedBanner.setText(
+                            status.partnerCompleted
+                                    ? "🎉 듀오 챌린지 성공!"
+                                    : "⏳ 아직 친구가 달성하지 않았어요!"
+                    );
+                }
+                break;
+
+            default:
+                binding.layoutDuo.setVisibility(View.GONE);
+        }
+    }
+
+    // 함께할 친구 고르기 (편지 받는 친구 고르기와 같은 바텀시트 재사용)
+    private void openInvitePicker() {
+        RecipientPickerSheet.show(getSupportFragmentManager());
+    }
+
+    private void sendDuoInvite(long friendUserId, String friendNickname) {
+
+        Map<String, Long> body = Collections.singletonMap("inviteeId", friendUserId);
+
+        ApiClient.get().inviteDuo(challengeId, body).enqueue(new Callback<Void>() {
+
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (response.isSuccessful()) {
+                    showToast(safe(friendNickname) + "님에게 초대를 보냈어요.");
+                    loadDuoStatus();
+                } else {
+                    showToast(parseErrorMessage(response, "초대를 보내지 못했어요."));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                showToast("네트워크 오류가 발생했어요.");
+            }
+        });
+    }
+
+    private void cancelDuoInvite(Long inviteId) {
+
+        if (inviteId == null) {
+            return;
+        }
+
+        ApiClient.get().cancelDuoInvite(inviteId).enqueue(new Callback<Void>() {
+
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (response.isSuccessful()) {
+                    showToast("초대를 취소했어요.");
+                    loadDuoStatus();
+                } else {
+                    showToast(parseErrorMessage(response, "초대를 취소하지 못했어요."));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                showToast("네트워크 오류가 발생했어요.");
+            }
+        });
+    }
+
+    private void respondDuoInvite(Long inviteId, boolean accept) {
+
+        if (inviteId == null) {
+            return;
+        }
+
+        Call<Void> call = accept
+                ? ApiClient.get().acceptDuoInvite(inviteId)
+                : ApiClient.get().declineDuoInvite(inviteId);
+
+        call.enqueue(new Callback<Void>() {
+
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (response.isSuccessful()) {
+                    showToast(accept ? "초대를 수락했어요!" : "초대를 거절했어요.");
+                    loadDuoStatus();
+                } else {
+                    showToast(parseErrorMessage(response, "처리하지 못했어요."));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                showToast("네트워크 오류가 발생했어요.");
+            }
+        });
     }
 
     // ===== 유틸 =====

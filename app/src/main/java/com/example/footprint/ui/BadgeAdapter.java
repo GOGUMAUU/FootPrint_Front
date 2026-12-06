@@ -6,13 +6,20 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.footprint.util.BadgeGridSpan;
 
 import com.example.footprint.data.model.Badge;
 import com.example.footprint.databinding.ItemBadgeBinding;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import android.content.res.ColorStateList;
 
 import com.bumptech.glide.Glide;
 import com.example.footprint.R;
@@ -23,6 +30,65 @@ public class BadgeAdapter
 
     private final List<Badge> badges = new ArrayList<>();
 
+    // 한 줄에 몇 개씩 보여줄지 (2 / 3 / 4), 값에 따라 배지 아이콘 크기를 조절
+    private int spanCount = 2;
+
+    // 삭제할 배지를 여러 개 고르는 선택 모드 (상단 휴지통 버튼으로 켜고 끔)
+    private boolean selectionMode = false;
+    private final Set<String> selectedIds = new HashSet<>();
+    private OnSelectionChangedListener selectionListener;
+
+    // 선택된 배지 개수가 바뀔 때마다 알려줌 (하단 액션바 갱신용)
+    public interface OnSelectionChangedListener {
+        void onSelectionChanged(int selectedCount);
+    }
+
+    public void setOnSelectionChangedListener(OnSelectionChangedListener listener) {
+        this.selectionListener = listener;
+    }
+
+    // 선택 모드 켜고 끄기 (끌 때는 선택 내역도 함께 초기화)
+    public void setSelectionMode(boolean enabled) {
+        if (this.selectionMode == enabled) {
+            return;
+        }
+        this.selectionMode = enabled;
+        selectedIds.clear();
+        notifyDataSetChanged();
+        notifySelectionChanged();
+    }
+
+    public boolean isSelectionMode() {
+        return selectionMode;
+    }
+
+    // 현재 선택된 배지 목록 반환
+    public List<Badge> getSelectedBadges() {
+        List<Badge> result = new ArrayList<>();
+        for (Badge badge : badges) {
+            if (selectedIds.contains(badge.id)) {
+                result.add(badge);
+            }
+        }
+        return result;
+    }
+
+    private void toggleSelection(Badge badge, int position) {
+        if (selectedIds.contains(badge.id)) {
+            selectedIds.remove(badge.id);
+        } else {
+            selectedIds.add(badge.id);
+        }
+        notifyItemChanged(position);
+        notifySelectionChanged();
+    }
+
+    private void notifySelectionChanged() {
+        if (selectionListener != null) {
+            selectionListener.onSelectionChanged(selectedIds.size());
+        }
+    }
+
     // 배지 목록 업데이트
     public void setBadges(List<Badge> newBadges) {
         badges.clear();
@@ -31,6 +97,15 @@ public class BadgeAdapter
             badges.addAll(newBadges);
         }
 
+        notifyDataSetChanged();
+    }
+
+    // 한 줄에 보여줄 배지 개수 변경 (아이콘 크기도 함께 조절됨)
+    public void setSpanCount(int spanCount) {
+        if (this.spanCount == spanCount) {
+            return;
+        }
+        this.spanCount = spanCount;
         notifyDataSetChanged();
     }
 
@@ -86,6 +161,56 @@ public class BadgeAdapter
             holder.binding.tvBadgeFriends.setVisibility(View.VISIBLE);
             holder.binding.tvBadgeFriends.setText(friendsText);
         }
+
+        // 듀오 챌린지로 함께 딴 배지는 금색 테두리 + 파트너 안내 표시
+        holder.binding.cardBadge.setBackgroundResource(
+                badge.isDuo
+                        ? R.drawable.bg_fp_board_item_duo
+                        : R.drawable.bg_fp_board_item
+        );
+
+        if (badge.isDuo) {
+            holder.binding.tvBadgeDuo.setVisibility(View.VISIBLE);
+            holder.binding.tvBadgeDuo.setText(
+                    (badge.duoPartnerNickname == null
+                            ? "친구"
+                            : badge.duoPartnerNickname)
+                            + "와 함께 완료한 배지예요"
+            );
+        } else {
+            holder.binding.tvBadgeDuo.setVisibility(View.GONE);
+        }
+
+        // 삭제 선택 모드일 때만 선택 표시 보여주고, 카드를 누르면 선택/해제됨
+        if (selectionMode) {
+            boolean isSelected = selectedIds.contains(badge.id);
+
+            holder.binding.ivBadgeSelectMark.setVisibility(View.VISIBLE);
+            ImageViewCompat.setImageTintList(
+                    holder.binding.ivBadgeSelectMark,
+                    ColorStateList.valueOf(
+                            isSelected ? 0xFF2F7A44 : 0xFFAAAAAA
+                    )
+            );
+
+            holder.binding.cardBadge.setOnClickListener(
+                    v -> toggleSelection(badge, holder.getBindingAdapterPosition())
+            );
+        } else {
+            holder.binding.ivBadgeSelectMark.setVisibility(View.GONE);
+            holder.binding.cardBadge.setOnClickListener(null);
+        }
+
+        // 한 줄에 보여줄 개수에 맞춰 배지 아이콘 크기 조절
+        int iconSizePx = BadgeGridSpan.iconSizePx(
+                holder.itemView.getContext(), spanCount
+        );
+
+        ViewGroup.LayoutParams iconParams =
+                holder.binding.ivBadgeIcon.getLayoutParams();
+        iconParams.width = iconSizePx;
+        iconParams.height = iconSizePx;
+        holder.binding.ivBadgeIcon.setLayoutParams(iconParams);
 
         // 챌린지에 설정한 배지 ("badge:<id>")는 앱 안의 이미지로 표시
         int badgeRes = BadgeImages.resolve(badge.iconUrl);
