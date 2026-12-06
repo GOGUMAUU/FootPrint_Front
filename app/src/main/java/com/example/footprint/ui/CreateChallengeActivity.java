@@ -115,6 +115,9 @@ public class CreateChallengeActivity extends AppCompatActivity {
                                     location.placeName
                             );
 
+                            // 지역을 아직 안 골랐으면 첫 장소 주소로 자동 선택
+                            autoSelectRegion(location.address);
+
                         } else if (additionalSteps.contains(targetStep)) {
 
                             // 추가 단계
@@ -256,6 +259,38 @@ public class CreateChallengeActivity extends AppCompatActivity {
         }
 
         locationPickerLauncher.launch(intent);
+    }
+
+    /** "서울 성북구 …", "경기도 성남시 …", "전북특별자치도 …" → 스피너의 지역 */
+    private void autoSelectRegion(String address) {
+        if (address == null || binding.spinnerRegion.getSelectedItemPosition() > 0) return;
+        String a = address.trim();
+        String[][] map = {
+                {"서울", "서울"}, {"경기", "경기"}, {"인천", "인천"}, {"강원", "강원"},
+                {"충북", "충북"}, {"충청북", "충북"}, {"충남", "충남"}, {"충청남", "충남"},
+                {"대전", "대전"}, {"세종", "세종"},
+                {"전북", "전북"}, {"전라북", "전북"}, {"전남", "전남"}, {"전라남", "전남"}, {"광주", "광주"},
+                {"경북", "경북"}, {"경상북", "경북"}, {"경남", "경남"}, {"경상남", "경남"},
+                {"대구", "대구"}, {"울산", "울산"}, {"부산", "부산"}, {"제주", "제주"}
+        };
+        for (String[] m : map) {
+            if (!a.startsWith(m[0])) continue;
+            android.widget.SpinnerAdapter adapter = binding.spinnerRegion.getAdapter();
+            for (int i = 1; i < adapter.getCount(); i++) {
+                if (m[1].equals(adapter.getItem(i))) { binding.spinnerRegion.setSelection(i); return; }
+            }
+        }
+    }
+
+    /** 지역 칸이 화면 위로 스크롤돼 안 보일 때: 그 칸으로 올려 주고 목록을 펼침 */
+    private void scrollToRegion() {
+        android.view.ViewParent p = binding.spinnerRegion.getParent();
+        while (p != null && !(p instanceof android.widget.ScrollView)) p = p.getParent();
+        if (p != null) {
+            int top = binding.spinnerRegion.getTop() - (int) (40 * getResources().getDisplayMetrics().density);
+            ((android.widget.ScrollView) p).smoothScrollTo(0, Math.max(0, top));
+        }
+        binding.spinnerRegion.postDelayed(() -> binding.spinnerRegion.performClick(), 350);
     }
 
     // 지역 선택 Spinner
@@ -859,8 +894,13 @@ public class CreateChallengeActivity extends AppCompatActivity {
             return null;
         }
 
+        if (binding.spinnerRegion.getSelectedItemPosition() <= 0
+                && firstStepLocation != null) {
+            autoSelectRegion(firstStepLocation.address);
+        }
         if (binding.spinnerRegion.getSelectedItemPosition() <= 0) {
             showToast("지역을 선택해 주세요.");
+            scrollToRegion();
             return null;
         }
 

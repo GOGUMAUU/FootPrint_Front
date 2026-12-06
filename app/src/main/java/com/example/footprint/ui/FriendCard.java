@@ -23,8 +23,8 @@ final class FriendCard extends LinearLayout {
         b.setText(label); b.setAllCaps(false); b.setTextSize(14);
         b.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.jua));
         b.setMinHeight(0); b.setMinimumHeight(0); b.setMinWidth(0); b.setMinimumWidth(0);
-        b.setBackgroundResource(primary ? R.drawable.bg_fp_btn_coral : R.drawable.bg_fp_btn_sky);
-        b.setTextColor(android.graphics.Color.parseColor(primary ? "#4A2A1A" : "#143F58"));
+        b.setBackgroundResource(primary ? R.drawable.bg_fp_btn_green : R.drawable.bg_fp_btn_sky);
+        b.setTextColor(android.graphics.Color.parseColor(primary ? "#FFFFFF" : "#143F58"));
         b.setPadding(dp(14), 0, dp(14), dp(4));
         LayoutParams params = new LayoutParams(-2, dp(42));
         params.setMarginStart(actions.getChildCount() == 0 ? 0 : dp(8));

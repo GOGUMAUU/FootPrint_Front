@@ -14,6 +14,7 @@
         android:orientation="horizontal">
 
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/tvStepOrder"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -23,22 +24,22 @@
             android:paddingEnd="10dp"
             android:paddingBottom="3dp"
             android:textColor="#287D46"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textSize="12sp" />
 
         <TextView
+            android:fontFamily="@font/jua"
             android:id="@+id/tvStepTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:textColor="#3D523E"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="15sp" />
 
     </LinearLayout>
 
     <TextView
+        android:fontFamily="@font/gowun_dodum"
         android:id="@+id/tvStepPlace"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -50,6 +51,7 @@
         android:textSize="14sp" />
 
     <TextView
+        android:fontFamily="@font/gowun_dodum"
         android:id="@+id/tvStepAddress"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -58,6 +60,7 @@
         android:textSize="12sp" />
 
     <TextView
+        android:fontFamily="@font/jua"
         android:id="@+id/tvStepStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -67,10 +70,10 @@
         android:padding="10dp"
         android:textColor="#287D46"
         android:textSize="14sp"
-        android:textStyle="bold"
         android:visibility="gone" />
 
     <TextView
+        android:fontFamily="@font/jua"
         android:id="@+id/btnVerifyStep"
         android:layout_width="match_parent"
         android:layout_height="46dp"
@@ -82,7 +85,6 @@
         android:gravity="center"
         android:text="내 방명록으로 인증하기"
         android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:textSize="15sp" />
 
 </LinearLayout>

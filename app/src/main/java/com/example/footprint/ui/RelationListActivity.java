@@ -77,6 +77,7 @@ public final class RelationListActivity extends AppCompatActivity {
                     profile.setOnClickListener(v -> startActivity(new android.content.Intent(RelationListActivity.this, UserProfileActivity.class).putExtra("userId",row.userId)));
                     if (own && !type.equals("followers")) {
                         Button action = box.action(type.equals("requests") ? "수락" : type.equals("blocks") ? "차단 해제" : "언팔로우", true);
+                        if (type.equals("blocks")) action.setBackgroundResource(com.example.footprint.R.drawable.bg_fp_btn_red);
                         action.setOnClickListener(v -> FollowActionDialog.show(RelationListActivity.this,
                                 type.equals("requests") ? "팔로우를 수락할까요?" : type.equals("blocks") ? "차단을 해제할까요?" : "언팔로우할까요?",
                                 () -> model.act(row,true)));

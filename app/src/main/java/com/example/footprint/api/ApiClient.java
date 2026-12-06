@@ -21,7 +21,7 @@ public final class ApiClient {
     public static synchronized ApiService get() {
         if (service == null) {
             HttpLoggingInterceptor logger = new HttpLoggingInterceptor();
-            logger.setLevel(HttpLoggingInterceptor.Level.NONE);
+            logger.setLevel(BuildConfig.DEBUG ? HttpLoggingInterceptor.Level.BODY : HttpLoggingInterceptor.Level.NONE);
             AuthApi refreshApi = new Retrofit.Builder().baseUrl(BuildConfig.API_BASE_URL)
                     .client(new OkHttpClient.Builder().retryOnConnectionFailure(false)
                             .followRedirects(false).followSslRedirects(false).build())

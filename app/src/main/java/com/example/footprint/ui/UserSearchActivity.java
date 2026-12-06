@@ -199,6 +199,10 @@ public class UserSearchActivity extends AppCompatActivity {
             boolean requested = "PENDING".equals(status);
             if (profile == null || !profile.isSelf) {
                 android.widget.Button action = card.action(profile == null ? (relation != null && Boolean.TRUE.equals(relation.busy.getValue()) ? "확인 중" : "재시도") : profile.blockedByMe ? "차단 해제" : requested ? "요청됨" : following ? "팔로잉" : "팔로우", !following && !requested);
+                action.setBackgroundResource(profile != null && profile.blockedByMe
+                        ? com.example.footprint.R.drawable.bg_fp_btn_red
+                        : com.example.footprint.R.drawable.bg_fp_btn_green);
+                action.setTextColor(android.graphics.Color.WHITE);
                 action.setEnabled(relation != null && !Boolean.TRUE.equals(relation.busy.getValue()));
                 action.setContentDescription(requested ? "팔로우 요청 취소" : following ? "언팔로우" : action.getText());
                 action.setOnClickListener(v -> {
@@ -206,9 +210,9 @@ public class UserSearchActivity extends AppCompatActivity {
                     String operation = profile.blockedByMe ? "unblock" : following || requested ? "unfollow" : "follow";
                     if ("follow".equals(operation)) { relation.relationship(operation, user.userId); return; }
                     String label = profile.blockedByMe ? "차단 해제" : requested ? "요청 취소" : "언팔로우";
-                    new androidx.appcompat.app.AlertDialog.Builder(UserSearchActivity.this)
+                    com.example.footprint.util.FpDialog.show(new androidx.appcompat.app.AlertDialog.Builder(UserSearchActivity.this)
                             .setMessage(label + "할까요?").setNegativeButton("취소", null)
-                            .setPositiveButton(label, (dialog, which) -> relation.relationship(operation, user.userId)).show();
+                            .setPositiveButton(label, (dialog, which) -> relation.relationship(operation, user.userId)));
                 });
             }
             holder.itemView.setOnClickListener(v -> {

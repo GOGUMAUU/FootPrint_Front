@@ -207,6 +207,7 @@
                         android:textSize="18sp" />
 
                     <TextView
+                        android:fontFamily="@font/gowun_dodum"
                         android:id="@+id/tvLikeCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
