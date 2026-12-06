@@ -5,6 +5,7 @@
     android:padding="6dp">
 
     <LinearLayout
+        android:id="@+id/cardBadge"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_fp_board_item"
@@ -72,5 +73,41 @@
             android:textColor="#287D46"
             android:textSize="12sp"
             android:visibility="gone" />
+
+        <!-- 듀오 챌린지로 함께한 친구 -->
+        <TextView
+            android:id="@+id/tvBadgeDuo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_ch_chip_gold"
+            android:drawableStart="@drawable/ic_profile_star"
+            android:drawablePadding="4dp"
+            android:drawableTint="#B8860B"
+            android:ellipsize="end"
+            android:fontFamily="@font/gowun_dodum"
+            android:gravity="center_vertical"
+            android:maxLines="2"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:textColor="#8A6400"
+            android:textSize="12sp"
+            android:visibility="gone" />
     </LinearLayout>
+
+    <!-- 배지 삭제 선택 모드에서만 보이는 선택 표시 (선택되면 초록색으로 바뀜) -->
+    <ImageView
+        android:id="@+id/ivBadgeSelectMark"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="12dp"
+        android:background="@drawable/bg_badge_close"
+        android:contentDescription="@string/item_badge_iv_badge_select_mark_content_description"
+        android:padding="4dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_check_circle"
+        android:visibility="gone" />
 </FrameLayout>

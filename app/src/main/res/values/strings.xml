@@ -82,6 +82,7 @@
     <string name="activity_main_fab_create_text">방명록 남기기</string>
     <string name="earned_badges_title">지금까지 획득한 배지</string>
     <string name="activity_my_badges_tv_badge_count_text">0개</string>
+    <string name="activity_my_badges_btn_badge_select_mode_content_description">배지 선택 삭제</string>
     <string name="activity_my_badges_iv_empty_badge_icon_content_description">배지 아이콘</string>
     <string name="activity_my_badges_tv_empty_badges_text">아직 획득한 배지가 없습니다</string>
     <string name="activity_my_badges_tv_empty_badge_description_text">챌린지를 완료하고 특별한 배지를 모아보세요!</string>
@@ -142,6 +143,7 @@
     <string name="item_achievable_challenge_tv_challenge_info_text">충남 아산</string>
     <string name="item_achievable_challenge_tv_challenge_distance_text">거리 계산 중...</string>
     <string name="item_badge_iv_badge_icon_content_description">배지 이미지</string>
+    <string name="item_badge_iv_badge_select_mark_content_description">배지 선택</string>
     <string name="item_badge_tv_badge_name_text">배지 이름</string>
     <string name="item_badge_tv_badge_date_text">2026.11.01</string>
     <string name="item_follow_request_preview_friend_name_text">도토리</string>

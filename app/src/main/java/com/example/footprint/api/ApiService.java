@@ -9,6 +9,9 @@ import com.example.footprint.data.model.StepGuestbookCandidates;
 import com.example.footprint.data.model.StepVerifyResult;
 import com.example.footprint.data.model.CreateChallengeResponse;
 import com.example.footprint.data.model.BadgeListResponse;
+import com.example.footprint.data.model.DuoStatus;
+import com.example.footprint.data.model.DuoInviteListResponse;
+import com.example.footprint.data.model.DuoCelebration;
 import com.example.footprint.data.model.Guestbook;
 import com.example.footprint.data.model.GuestbookDetail;
 import com.example.footprint.data.model.NearbyGuestbookResponse;
@@ -208,6 +211,41 @@ public interface ApiService {
     // 특정 사용자(친구)가 획득한 배지 목록 조회
     @GET("api/badges/user/{userId}")
     Call<BadgeListResponse> getUserBadges(@Path("userId") long userId);
+
+    // 챌린지 상세 화면용 듀오 진행 상태
+    @GET("api/challenges/{challengeId}/duo/status")
+    Call<DuoStatus> getDuoStatus(@Path("challengeId") long challengeId);
+
+    // 맞팔로우한 친구에게 듀오 초대 보내기
+    @POST("api/challenges/{challengeId}/duo/invite")
+    Call<Void> inviteDuo(@Path("challengeId") long challengeId,
+                         @Body Map<String, Long> body);
+
+    // 내가 받은 듀오 초대 목록
+    @GET("api/challenges/duo/invites")
+    Call<DuoInviteListResponse> getDuoInvites();
+
+    // 초대 수락
+    @POST("api/challenges/duo/invites/{inviteId}/accept")
+    Call<Void> acceptDuoInvite(@Path("inviteId") long inviteId);
+
+    // 초대 거절
+    @POST("api/challenges/duo/invites/{inviteId}/decline")
+    Call<Void> declineDuoInvite(@Path("inviteId") long inviteId);
+
+    // 내가 보낸 초대 취소
+    @DELETE("api/challenges/duo/invites/{inviteId}")
+    Call<Void> cancelDuoInvite(@Path("inviteId") long inviteId);
+
+    @GET("api/challenges/duo/celebrations")
+    Call<DuoCelebration> getDuoCelebration();
+
+    @POST("api/challenges/duo/celebrations/{inviteId}/ack")
+    Call<Void> ackDuoCelebration(@Path("inviteId") long inviteId);
+
+    // 내가 획득한 배지 삭제
+    @DELETE("api/badges/my/{questId}")
+    Call<Void> deleteMyBadge(@Path("questId") long questId);
 
     @GET("api/guestbooks/me")
     Call<PageResponse<Guestbook>> getMyGuestbooks(

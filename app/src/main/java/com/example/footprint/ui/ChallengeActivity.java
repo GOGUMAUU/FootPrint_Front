@@ -34,6 +34,12 @@ import com.google.android.gms.tasks.CancellationTokenSource;
 
 import com.example.footprint.api.ApiService;
 import com.example.footprint.data.model.ChallengeListResponse;
+import com.example.footprint.data.model.DuoInviteListResponse;
+import com.example.footprint.data.model.DuoCelebration;
+import com.example.footprint.databinding.DialogDuoCelebrationBinding;
+import com.example.footprint.util.BadgeImages;
+import com.bumptech.glide.Glide;
+import androidx.appcompat.app.AlertDialog;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -234,6 +240,10 @@ public class ChallengeActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
 
+        // 듀오 챌린지를 둘 다 완료했다면 축하 팝업을 먼저 보여주고,
+        // 없으면 받은 듀오 챌린지 초대가 있는지 확인
+        checkDuoCelebration();
+
         // 최초 실행 시 중복 조회 방지
         if (firstResume) {
             firstResume = false;
@@ -244,6 +254,174 @@ public class ChallengeActivity extends AppCompatActivity {
         if (challengeAdapter != null) {
             loadChallenges();
         }
+    }
+
+    // 둘 다 완료해서 아직 못 본 "듀오 챌린지 성공" 축하 팝업이 있는지 확인
+    private void checkDuoCelebration() {
+
+        ApiClient.get().getDuoCelebration().enqueue(new Callback<DuoCelebration>() {
+
+            @Override
+            public void onResponse(
+                    Call<DuoCelebration> call,
+                    Response<DuoCelebration> response
+            ) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (response.isSuccessful() && response.body() != null
+                        && response.body().hasCelebration) {
+                    showDuoCelebrationPopup(response.body());
+                } else {
+                    checkPendingDuoInvites();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<DuoCelebration> call, Throwable t) {
+                // 축하 팝업 조회는 보조 기능이라 실패해도 초대 확인으로 넘어감
+                checkPendingDuoInvites();
+            }
+        });
+    }
+
+    // "듀오 챌린지 성공" 축하 팝업 표시 (화면 아무 곳이나 터치하면 닫힘)
+    private void showDuoCelebrationPopup(DuoCelebration celebration) {
+
+        DialogDuoCelebrationBinding view =
+                DialogDuoCelebrationBinding.inflate(getLayoutInflater());
+
+        AlertDialog dialog = ChallengeDialogs.create(this, view.getRoot());
+
+        int badgeRes = BadgeImages.resolve(celebration.badgeImageUrl);
+
+        if (badgeRes != 0) {
+            Glide.with(view.getRoot()).clear(view.ivDuoCelebrationBadge);
+            view.ivDuoCelebrationBadge.setImageResource(badgeRes);
+        } else {
+            Glide.with(view.getRoot())
+                    .load(celebration.badgeImageUrl)
+                    .placeholder(R.drawable.ic_badge_default)
+                    .error(R.drawable.ic_badge_default)
+                    .fallback(R.drawable.ic_badge_default)
+                    .into(view.ivDuoCelebrationBadge);
+        }
+
+        String partner = celebration.partnerNickname == null
+                ? "친구" : celebration.partnerNickname;
+        String questTitle = celebration.questTitle == null
+                ? "챌린지" : celebration.questTitle;
+
+        view.tvDuoCelebrationName.setText( "'" + questTitle + "'" + partner + "님과 함께 배지를 받았어요." );
+
+        // 화면 어디를 터치하든(카드 안/밖 모두) 팝업이 닫히도록 처리
+        view.cardDuoCelebration.setOnClickListener(v -> dialog.dismiss());
+
+        // 닫힐 때(터치든 뒤로가기든) 다시 뜨지 않도록 서버에 확인 처리
+        dialog.setOnDismissListener(
+                d -> ApiClient.get().ackDuoCelebration(celebration.inviteId)
+                        .enqueue(new Callback<Void>() {
+                            @Override
+                            public void onResponse(
+                                    Call<Void> call, Response<Void> response) {
+                                // 조용히 처리
+                            }
+
+                            @Override
+                            public void onFailure(Call<Void> call, Throwable t) {
+                                // 조용히 처리
+                            }
+                        })
+        );
+
+        dialog.show();
+    }
+
+    // 내가 받은 듀오 챌린지 초대 중 첫 번째 건을 안내 팝업으로 표시
+    private void checkPendingDuoInvites() {
+
+        ApiClient.get().getDuoInvites().enqueue(new Callback<DuoInviteListResponse>() {
+
+            @Override
+            public void onResponse(
+                    Call<DuoInviteListResponse> call,
+                    Response<DuoInviteListResponse> response
+            ) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (!response.isSuccessful() || response.body() == null
+                        || response.body().invites == null
+                        || response.body().invites.isEmpty()) {
+                    return;
+                }
+
+                showDuoInvitePrompt(response.body().invites.get(0));
+            }
+
+            @Override
+            public void onFailure(Call<DuoInviteListResponse> call, Throwable t) {
+                // 듀오 초대 안내는 보조 기능이라 실패해도 조용히 넘어감
+            }
+        });
+    }
+
+    private void showDuoInvitePrompt(DuoInviteListResponse.InviteItem invite) {
+
+        String inviter = invite.inviterNickname == null ? "친구" : invite.inviterNickname;
+        String questTitle = invite.questTitle == null ? "챌린지" : invite.questTitle;
+
+        ChallengeDialogs.confirm(
+                this,
+                "듀오 챌린지 초대",
+                inviter + "님이 '" + questTitle + "' 챌린지를\n"
+                        + "듀오 챌린지 신청을 보냈어요! 수락할까요?",
+                "수락",
+                false,
+                () -> acceptDuoInviteFromPrompt(invite)
+        );
+    }
+
+    private void acceptDuoInviteFromPrompt(DuoInviteListResponse.InviteItem invite) {
+
+        ApiClient.get().acceptDuoInvite(invite.inviteId).enqueue(new Callback<Void>() {
+
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (response.isSuccessful()) {
+                    Toast.makeText(
+                            ChallengeActivity.this,
+                            "듀오 챌린지를 수락했어요!",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                    loadChallenges();
+                } else {
+                    Toast.makeText(
+                            ChallengeActivity.this,
+                            "수락하지 못했어요.",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                Toast.makeText(
+                        ChallengeActivity.this,
+                        "네트워크 오류가 발생했어요.",
+                        Toast.LENGTH_SHORT
+                ).show();
+            }
+        });
     }
     @Override
     protected void onDestroy() {
@@ -412,8 +590,18 @@ public class ChallengeActivity extends AppCompatActivity {
                                 challenge.totalSteps = Math.max(1, item.totalSteps);
                                 challenge.completedSteps = item.completedSteps;
 
+                                // 듀오 챌린지 진행률 보정용
+                                challenge.isDuo = item.isDuo;
+                                challenge.duoPartnerCompleted = item.duoPartnerCompleted;
+
                                 allChallenges.add(challenge);
                             }
+
+                            // 달성한 챌린지는 기본적으로 미달성 챌린지보다 아래로
+                            // (GPS 정렬 전에도 우선순위가 유지되도록 먼저 적용)
+                            allChallenges.sort((a, b) ->
+                                    Boolean.compare(a.isCompleted, b.isCompleted)
+                            );
 
                             // 기존 GPS 거리 계산 및 정렬 유지
                             updateChallengeDistances();
@@ -911,10 +1099,15 @@ public class ChallengeActivity extends AppCompatActivity {
             challenge.distanceMeters = results[0];
         }
 
-        // 현재 위치에서 가까운 챌린지부터 정렬
-        allChallenges.sort((a, b) ->
-                Float.compare(a.distanceMeters, b.distanceMeters)
-        );
+        // 달성한 챌린지는 기본적으로 미달성 챌린지보다 아래로 두고,
+        // 그 안에서는 현재 위치에서 가까운 챌린지부터 정렬
+        allChallenges.sort((a, b) -> {
+            int completedCompare = Boolean.compare(a.isCompleted, b.isCompleted);
+            if (completedCompare != 0) {
+                return completedCompare;
+            }
+            return Float.compare(a.distanceMeters, b.distanceMeters);
+        });
 
         // 정렬된 목록을 화면에 반영
         if (challengeAdapter != null) {
