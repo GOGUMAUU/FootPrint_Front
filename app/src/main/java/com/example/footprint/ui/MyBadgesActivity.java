@@ -19,6 +19,9 @@ import com.example.footprint.data.model.BadgeListResponse;
 import android.util.Log;
 import android.widget.Toast;
 
+import com.example.footprint.util.BadgeGridSpan;
+import com.example.footprint.R;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -28,6 +31,7 @@ public class MyBadgesActivity extends AppCompatActivity {
 
     private ActivityMyBadgesBinding binding;
     private BadgeAdapter badgeAdapter;
+    private GridLayoutManager gridLayoutManager;
 
     // 0이면 내 배지, 그 외에는 해당 사용자(친구)의 배지
     private long targetUserId = 0;
@@ -50,12 +54,16 @@ public class MyBadgesActivity extends AppCompatActivity {
         // 배지 목록 어댑터 생성
         badgeAdapter = new BadgeAdapter();
 
-        // 배지를 2열 격자로 표시
-        binding.rvMyBadges.setLayoutManager(
-                new GridLayoutManager(this, 2)
-        );
+        // 마지막으로 골랐던 한 줄 개수(기본 2개)를 기억해서 격자로 표시
+        int savedSpan = BadgeGridSpan.span(this);
+
+        gridLayoutManager = new GridLayoutManager(this, savedSpan);
+        binding.rvMyBadges.setLayoutManager(gridLayoutManager);
+        badgeAdapter.setSpanCount(savedSpan);
 
         binding.rvMyBadges.setAdapter(badgeAdapter);
+
+        setupBadgeColumnFilter(savedSpan);
 
         // 친구 프로필에서 들어온 경우 해당 사용자의 ID와 닉네임을 전달받음
         targetUserId = getIntent().getLongExtra("userId", 0);
@@ -64,6 +72,16 @@ public class MyBadgesActivity extends AppCompatActivity {
         if (targetUserId != 0 && nickname != null) {
             binding.tvBadgeTitle.setText(nickname + "님의 배지");
         }
+
+        // 내 배지 화면에서만 선택 삭제 버튼을 보여줌 (친구 배지는 삭제 불가)
+        binding.btnBadgeSelectMode.setVisibility(
+                targetUserId == 0 ? View.VISIBLE : View.GONE
+        );
+        binding.btnBadgeSelectMode.setOnClickListener(v -> toggleSelectionMode());
+        badgeAdapter.setOnSelectionChangedListener(this::updateSelectionBar);
+        binding.btnBadgeDeleteSelected.setOnClickListener(
+                v -> confirmDeleteSelectedBadges()
+        );
 
         // 서버에서 획득한 배지 목록 불러오기
         loadBadges();
@@ -105,6 +123,10 @@ public class MyBadgesActivity extends AppCompatActivity {
                                     badge.name = item.badgeName;
                                     badge.iconUrl = item.badgeImageUrl;
                                     badge.earnedAt = item.earnedAt;
+                                    badge.isDuo = item.isDuo;
+                                    badge.duoPartnerNickname = item.duoPartner == null
+                                            ? null
+                                            : item.duoPartner.nickname;
 
                                     // 같은 챌린지를 달성한 친구
                                     if (item.friends != null) {
@@ -179,5 +201,155 @@ public class MyBadgesActivity extends AppCompatActivity {
             binding.rvMyBadges.setVisibility(View.VISIBLE);
             binding.layoutEmptyBadges.setVisibility(View.GONE);
         }
+    }
+
+    // 한 줄에 2개/3개/4개 중 몇 개씩 보여줄지 고르는 필터 설정
+    private void setupBadgeColumnFilter(int savedSpan) {
+
+        if (savedSpan == 4) {
+            binding.chipBadgeColumns4.setChecked(true);
+        } else if (savedSpan == 3) {
+            binding.chipBadgeColumns3.setChecked(true);
+        } else {
+            binding.chipBadgeColumns2.setChecked(true);
+        }
+
+        binding.chipBadgeColumns2.setOnClickListener(v -> applyBadgeColumns(2));
+        binding.chipBadgeColumns3.setOnClickListener(v -> applyBadgeColumns(3));
+        binding.chipBadgeColumns4.setOnClickListener(v -> applyBadgeColumns(4));
+    }
+
+    // 선택한 한 줄 개수를 격자/어댑터에 반영하고 다음에 또 쓰도록 저장
+    private void applyBadgeColumns(int span) {
+        gridLayoutManager.setSpanCount(span);
+        badgeAdapter.setSpanCount(span);
+        BadgeGridSpan.setSpan(this, span);
+    }
+
+    // 상단 휴지통 버튼: 선택 삭제 모드 켜고 끄기
+    private void toggleSelectionMode() {
+
+        boolean enabling = !badgeAdapter.isSelectionMode();
+
+        badgeAdapter.setSelectionMode(enabling);
+
+        binding.btnBadgeSelectMode.setImageResource(
+                enabling ? R.drawable.ic_fp_close : R.drawable.ic_delete_challenge_step
+        );
+
+        binding.layoutBadgeDeleteBar.setVisibility(
+                enabling ? View.VISIBLE : View.GONE
+        );
+    }
+
+    // 선택된 배지 개수에 맞춰 하단 액션바 문구 갱신
+    private void updateSelectionBar(int selectedCount) {
+        binding.tvBadgeSelectedCount.setText(selectedCount + "개 선택됨");
+    }
+
+    // 선택한 배지들을 삭제하기 전 확인 팝업 (듀오 배지가 섞여 있으면 한 번만 경고)
+    private void confirmDeleteSelectedBadges() {
+
+        List<Badge> selected = badgeAdapter.getSelectedBadges();
+
+        if (selected.isEmpty()) {
+            Toast.makeText(this, "삭제할 배지를 선택해 주세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        boolean includesDuo = false;
+
+        for (Badge badge : selected) {
+            if (badge.isDuo) {
+                includesDuo = true;
+                break;
+            }
+        }
+
+        String message = includesDuo
+                ? "삭제하면 되돌릴 수 없어요.\n"
+                + "선택한 배지 중 파트너와 함께 받은 듀오 배지가 있다면,\n"
+                + "그 배지는 파트너 쪽에서도 함께 사라져요."
+                : "삭제하면 되돌릴 수 없어요.\n"
+                + "다시 모든 장소를 인증하면 배지를 새로 받을 수 있어요.";
+
+        ChallengeDialogs.confirm(
+                this,
+                selected.size() + "개의 배지를 삭제할까요?",
+                message,
+                "삭제",
+                true,
+                () -> deleteSelectedBadges(selected)
+        );
+    }
+
+    // 선택된 배지를 한 번에 삭제 (각 챌린지의 완료 기록을 초기화함)
+    private void deleteSelectedBadges(List<Badge> toDelete) {
+
+        int[] remaining = {toDelete.size()};
+        boolean[] anyFailure = {false};
+
+        for (Badge badge : toDelete) {
+
+            long questId;
+
+            try {
+                questId = Long.parseLong(badge.id);
+            } catch (NumberFormatException e) {
+                remaining[0]--;
+                continue;
+            }
+
+            ApiClient.get().deleteMyBadge(questId).enqueue(new Callback<Void>() {
+
+                @Override
+                public void onResponse(Call<Void> call, Response<Void> response) {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    if (response.isSuccessful()) {
+                        earnedBadges.remove(badge);
+                    } else {
+                        anyFailure[0] = true;
+                    }
+
+                    remaining[0]--;
+
+                    if (remaining[0] == 0) {
+                        finishSelectedDelete(anyFailure[0]);
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<Void> call, Throwable t) {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    anyFailure[0] = true;
+                    remaining[0]--;
+
+                    if (remaining[0] == 0) {
+                        finishSelectedDelete(anyFailure[0]);
+                    }
+                }
+            });
+        }
+    }
+
+    // 선택 삭제가 모두 끝난 뒤 목록 갱신 및 선택 모드 종료
+    private void finishSelectedDelete(boolean anyFailure) {
+
+        toggleSelectionMode();
+        updateBadgeList();
+
+        Toast.makeText(
+                this,
+                anyFailure ? "일부 배지를 삭제하지 못했어요." : "선택한 배지를 삭제했어요.",
+                Toast.LENGTH_SHORT
+        ).show();
     }
 }
